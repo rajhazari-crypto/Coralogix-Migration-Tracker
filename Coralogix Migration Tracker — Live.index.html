@@ -1,0 +1,2586 @@
+<!DOCTYPE html>
+<!-- saved from url=(0240)file:///Users/raj.hazari/Library/Application%20Support/Claude/local-agent-mode-sessions/47c2dd44-fee3-435b-ac71-9a2b45456663/eaebb58e-70d0-4113-9bb3-160261cbe7b5/local_fccbb1d8-accb-4e5c-aff0-315c89bae7a6/outputs/migration-tracker-live.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coralogix Migration Tracker — Live</title>
+  <script src="./Coralogix Migration Tracker — Live_files/chart.umd.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+    :root {
+      --bg-primary: #08090E;
+      --bg-card: #0E1018;
+      --bg-card-hover: #151820;
+      --border: #1C1E2A;
+      --orange: #F06543;
+      --orange-light: #FF8A6E;
+      --orange-dim: rgba(240,101,67,0.15);
+      --cyan: #06B6D4;
+      --green: #10B981;
+      --green-dim: rgba(16,185,129,0.15);
+      --amber: #F59E0B;
+      --amber-dim: rgba(245,158,11,0.15);
+      --red: #EF4444;
+      --red-dim: rgba(239,68,68,0.15);
+      --blue: #3B82F6;
+      --text-primary: #F1F5F9;
+      --text-secondary: #94A3B8;
+      --text-muted: #475569;
+    }
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family:'Inter',sans-serif; background:var(--bg-primary); color:var(--text-primary); min-height:100vh; }
+
+    /* ── CONFIG SCREEN ── */
+    #configScreen {
+      position:fixed; inset:0; background:var(--bg-primary);
+      display:flex; align-items:center; justify-content:center; z-index:999;
+    }
+    .config-box {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:16px; padding:40px; width:480px; max-width:90vw;
+    }
+    .config-logo { display:flex; align-items:center; gap:12px; margin-bottom:28px; }
+    .config-logo-icon {
+      width:40px; height:40px; border-radius:10px;
+      background:linear-gradient(135deg,#F06543,#FF8A6E);
+      display:flex; align-items:center; justify-content:center; font-size:18px;
+    }
+    .config-logo-text { font-size:18px; font-weight:700; }
+    .config-logo-text span { color:var(--orange-light); }
+    .config-title { font-size:20px; font-weight:700; margin-bottom:8px; }
+    .config-sub { font-size:13px; color:var(--text-secondary); margin-bottom:28px; line-height:1.6; }
+    .config-label { font-size:12px; font-weight:600; color:var(--text-secondary); text-transform:uppercase; letter-spacing:.06em; margin-bottom:8px; }
+    .config-input {
+      width:100%; background:#0B0C14; border:1px solid var(--border);
+      border-radius:8px; padding:12px 14px; color:var(--text-primary);
+      font-family:'Inter',sans-serif; font-size:14px; margin-bottom:20px;
+      transition:border-color .2s;
+    }
+    .config-input:focus { outline:none; border-color:var(--orange); }
+    .config-hint { font-size:11px; color:var(--text-muted); margin-top:-14px; margin-bottom:20px; line-height:1.6; }
+    .config-btn {
+      width:100%; padding:13px; background:var(--orange); border:none; border-radius:8px;
+      color:#fff; font-family:'Inter',sans-serif; font-size:14px; font-weight:600;
+      cursor:pointer; transition:opacity .2s;
+    }
+    .config-btn:hover { opacity:.88; }
+    .config-err { color:#EF4444; font-size:12px; margin-top:10px; display:none; }
+
+    /* ── LOADING ── */
+    #loadingScreen {
+      position:fixed; inset:0; background:var(--bg-primary);
+      display:none; align-items:center; justify-content:center;
+      flex-direction:column; gap:20px; z-index:998;
+    }
+    .spinner {
+      width:44px; height:44px; border:3px solid var(--border);
+      border-top-color:var(--orange); border-radius:50%;
+      animation:spin .8s linear infinite;
+    }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .loading-text { font-size:14px; color:var(--text-secondary); }
+
+    /* ── ERROR BANNER ── */
+    #errorBanner {
+      display:none; background:rgba(239,68,68,.12); border:1px solid rgba(239,68,68,.3);
+      border-radius:10px; padding:14px 18px; margin:20px 32px; font-size:13px; color:#FCA5A5;
+      align-items:center; gap:12px;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background:var(--bg-card); border-bottom:1px solid var(--border);
+      padding:0 32px; display:flex; align-items:center;
+      justify-content:space-between; height:64px; position:sticky; top:0; z-index:100;
+    }
+    .logo { display:flex; align-items:center; gap:12px; }
+    .logo-icon {
+      width:36px; height:36px; border-radius:9px;
+      background:linear-gradient(135deg,#F06543,#FF8A6E);
+      display:flex; align-items:center; justify-content:center; font-size:16px;
+    }
+    .logo-text { font-size:16px; font-weight:700; }
+    .logo-text span { color:var(--orange-light); }
+    .header-right { display:flex; align-items:center; gap:16px; }
+    .live-badge {
+      display:flex; align-items:center; gap:6px;
+      background:var(--green-dim); border:1px solid rgba(16,185,129,.25);
+      border-radius:20px; padding:5px 12px; font-size:11px; font-weight:600;
+      color:var(--green); text-transform:uppercase; letter-spacing:.06em;
+    }
+    .live-dot { width:6px; height:6px; border-radius:50%; background:var(--green); animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+    .last-updated { font-size:11px; color:var(--text-muted); }
+    .refresh-btn {
+      background:var(--bg-card-hover); border:1px solid var(--border); border-radius:8px;
+      padding:7px 14px; color:var(--text-secondary); font-size:12px; font-weight:500;
+      cursor:pointer; font-family:'Inter',sans-serif; transition:all .2s; display:flex; align-items:center; gap:6px;
+    }
+    .refresh-btn:hover { border-color:var(--orange); color:var(--orange); }
+    .refresh-btn.spinning .spin-icon { animation:spin .8s linear infinite; }
+
+    /* ── TABS ── */
+    nav { background:var(--bg-card); border-bottom:1px solid var(--border); padding:0 32px; display:flex; gap:0; }
+    .tab-btn {
+      padding:16px 20px; font-size:13px; font-weight:500; color:var(--text-secondary);
+      background:none; border:none; border-bottom:2px solid transparent;
+      cursor:pointer; font-family:'Inter',sans-serif; transition:all .2s; white-space:nowrap;
+    }
+    .tab-btn:hover { color:var(--text-primary); }
+    .tab-btn.active { color:var(--orange-light); border-bottom-color:var(--orange); }
+    .tab-panel { display:none; padding:28px 32px; }
+    .tab-panel.active { display:block; }
+
+    /* ── GRID LAYOUTS ── */
+    .kpi-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:16px; margin-bottom:24px; }
+    .charts-grid { display:grid; grid-template-columns:1fr 1fr; gap:20px; margin-bottom:24px; }
+    .full-width { grid-column:1/-1; }
+
+    /* ── KPI CARDS ── */
+    .kpi-card {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:12px; padding:20px 22px; cursor:pointer; transition:all .2s;
+    }
+    .kpi-card:hover { border-color:var(--orange); transform:translateY(-1px); }
+    .kpi-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); margin-bottom:10px; }
+    .kpi-value { font-size:32px; font-weight:800; line-height:1; }
+    .kpi-sub { font-size:11px; color:var(--text-muted); margin-top:6px; }
+    .kpi-card.total .kpi-value { color:var(--orange-light); }
+    .kpi-card.finished .kpi-value { color:var(--green); }
+    .kpi-card.inprogress .kpi-value { color:var(--cyan); }
+    .kpi-card.atrisk .kpi-value { color:var(--red); }
+    .kpi-card.pipeline .kpi-value { color:var(--amber); }
+
+    /* ── CHART CARDS ── */
+    .chart-card {
+      background:var(--bg-card); border:1px solid var(--border); border-radius:12px; padding:22px;
+    }
+    .chart-title { font-size:14px; font-weight:600; margin-bottom:4px; }
+    .chart-subtitle { font-size:11px; color:var(--text-muted); margin-bottom:6px; }
+    .chart-hint { font-size:11px; color:var(--text-muted); margin-bottom:14px; }
+    .chart-container { position:relative; height:280px; }
+    .chart-container.tall { height:320px; }
+    .chart-container.team { height:370px; }
+    .chart-container.source-chart { height:320px; }
+
+    /* ── BATTERY BAR ── */
+    .battery-wrap { margin-bottom:10px; }
+    .battery-bar {
+      display:flex; height:32px; border-radius:8px; overflow:hidden; cursor:pointer; gap:2px;
+    }
+    .battery-seg {
+      display:flex; align-items:center; justify-content:center;
+      font-size:10px; font-weight:700; color:rgba(255,255,255,.9);
+      transition:opacity .2s; cursor:pointer; min-width:2px;
+    }
+    .battery-seg:hover { opacity:.8; }
+    .battery-legend { display:flex; flex-wrap:wrap; gap:14px; margin-top:14px; }
+    .battery-legend-item { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--text-secondary); cursor:pointer; }
+    .battery-legend-item:hover { color:var(--text-primary); }
+    .battery-dot { width:10px; height:10px; border-radius:3px; flex-shrink:0; }
+
+    /* ── PILL BADGES ── */
+    .pill { display:inline-block; padding:2px 8px; border-radius:4px; font-size:10px; font-weight:600; }
+    .pill-finished { background:rgba(0,126,181,.2); color:#67E8F9; }
+    .pill-track { background:rgba(0,200,117,.15); color:#34D399; }
+    .pill-risk { background:rgba(187,51,84,.2); color:#F87171; }
+    .pill-hold { background:rgba(202,182,65,.15); color:#FCD34D; }
+    .pill-pipe { background:rgba(253,171,61,.15); color:#FCD34D; }
+    .pill-wip { background:rgba(196,196,196,.12); color:#94A3B8; }
+    .pill-other { background:rgba(255,255,255,.06); color:#94A3B8; }
+
+    /* ── ENGINEER CARDS ── */
+    .engineer-grid {
+      display:grid; grid-template-columns:repeat(4,1fr); gap:16px;
+      margin-top:24px;
+    }
+    .eng-profile-card {
+      background:var(--bg-card); border:1px solid var(--border); border-radius:16px;
+      padding:20px; position:relative; overflow:hidden; transition:all .2s;
+    }
+    .eng-profile-card:hover { border-color:var(--orange); cursor:pointer; }
+    .eng-profile-top { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; }
+    .eng-profile-name { font-size:14px; font-weight:700; margin-bottom:4px; }
+    .eng-profile-meta { font-size:11px; color:var(--text-secondary); }
+    .eng-stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:14px; }
+    .eng-stat-box {
+      background:rgba(255,255,255,.04); border-radius:8px; padding:10px 12px; text-align:center;
+    }
+    .eng-stat-label { font-size:9px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); margin-bottom:4px; }
+    .eng-stat-value { font-size:20px; font-weight:800; }
+    .eng-stat-pending { color:var(--amber); }
+    .eng-stat-done { color:var(--green); }
+    .eng-stat-blocked { color:var(--red); }
+    .eng-stat-other { color:var(--text-secondary); }
+    .eng-progress-bar { height:4px; background:rgba(255,255,255,.07); border-radius:2px; overflow:hidden; }
+    .eng-progress-fill { height:100%; border-radius:2px; transition:width .6s ease; }
+
+    /* ── UTILIZATION ── */
+    .util-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .util-row {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-radius:10px; padding:14px 16px; display:flex; align-items:center; gap:14px;
+    }
+    .util-avatar {
+      width:36px; height:36px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:12px; font-weight:700; color:#fff; flex-shrink:0;
+    }
+    .util-name { font-size:13px; font-weight:600; margin-bottom:3px; }
+    .util-bar-wrap { flex:1; }
+    .util-bar-track { height:5px; background:rgba(255,255,255,.07); border-radius:3px; overflow:hidden; margin-bottom:5px; }
+    .util-bar-fill { height:100%; border-radius:3px; transition:width .6s ease; }
+    .util-meta { font-size:10px; color:var(--text-muted); }
+    .util-badge {
+      font-size:9px; font-weight:700; padding:3px 7px; border-radius:4px;
+      text-transform:uppercase; letter-spacing:.06em; flex-shrink:0;
+    }
+    .util-badge.overloaded { background:rgba(239,68,68,.15); color:#FCA5A5; }
+    .util-badge.high { background:rgba(245,158,11,.15); color:#FCD34D; }
+    .util-badge.balanced { background:rgba(16,185,129,.15); color:#6EE7B7; }
+    .util-badge.under { background:rgba(59,130,246,.15); color:#93C5FD; }
+    .util-alert-section { margin-top:16px; }
+    .util-alert-title { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); margin-bottom:10px; }
+    .util-alert-row {
+      background:rgba(245,158,11,.08); border:1px solid rgba(245,158,11,.2);
+      border-radius:8px; padding:10px 14px; font-size:12px; color:var(--text-secondary);
+      margin-bottom:8px; line-height:1.5;
+    }
+    .util-alert-row strong { color:var(--orange-light); }
+
+    /* ── AT-RISK TABLE ── */
+    .alert-banner {
+      background:rgba(239,68,68,.1); border:1px solid rgba(239,68,68,.25);
+      border-radius:10px; padding:12px 18px; display:flex; align-items:center;
+      gap:10px; font-size:13px; margin-bottom:20px;
+    }
+    .alert-dot { width:8px; height:8px; border-radius:50%; background:#EF4444; animation:pulse 2s infinite; flex-shrink:0; }
+    .risk-table { width:100%; border-collapse:collapse; }
+    .risk-table th {
+      text-align:left; padding:10px 14px; font-size:10px; font-weight:600;
+      text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted);
+      border-bottom:1px solid var(--border);
+    }
+    .risk-table td { padding:12px 14px; font-size:13px; border-bottom:1px solid rgba(255,255,255,.04); vertical-align:middle; }
+    .risk-table tr:hover td { background:var(--bg-card-hover); }
+    .risk-table tr:last-child td { border-bottom:none; }
+    .risk-priority { font-size:10px; font-weight:700; padding:3px 8px; border-radius:4px; text-transform:uppercase; letter-spacing:.05em; }
+    .prio-critical { background:rgba(239,68,68,.15); color:#FCA5A5; }
+    .prio-high { background:rgba(245,158,11,.15); color:#FCD34D; }
+    .prio-medium { background:rgba(59,130,246,.15); color:#93C5FD; }
+
+    /* ── SOURCE TOOLS ── */
+    .source-kpi-row { display:flex; gap:16px; margin-bottom:20px; flex-wrap:wrap; }
+    .source-kpi {
+      background:var(--bg-card); border:1px solid var(--border); border-radius:10px;
+      padding:14px 20px; flex:1; min-width:120px; cursor:pointer; transition:all .2s;
+    }
+    .source-kpi:hover { border-color:var(--orange); }
+    .source-kpi-label { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:.07em; color:var(--text-muted); margin-bottom:6px; }
+    .source-kpi-value { font-size:22px; font-weight:800; color:var(--orange-light); }
+
+    /* ── ACTION PLANS ── */
+    .ap-filter-row { display:flex; gap:8px; margin-bottom:20px; flex-wrap:wrap; }
+    .ap-filter-btn {
+      padding:6px 14px; border-radius:6px; font-size:12px; font-weight:600;
+      border:1px solid var(--border); background:transparent; color:var(--text-secondary);
+      cursor:pointer; font-family:'Inter',sans-serif; transition:all .2s;
+    }
+    .ap-filter-btn.active, .ap-filter-btn:hover { border-color:var(--orange); color:var(--orange); }
+    .ap-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:16px; }
+    .ap-card {
+      background:var(--bg-card); border:1px solid var(--border);
+      border-left:3px solid var(--border); border-radius:10px; padding:18px;
+    }
+    .ap-card[data-priority="critical"] { border-left-color:#EF4444; }
+    .ap-card[data-priority="high"] { border-left-color:#F59E0B; }
+    .ap-card[data-priority="medium"] { border-left-color:#F06543; }
+    .ap-card[data-priority="low"] { border-left-color:#3B82F6; }
+    .ap-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:10px; }
+    .ap-priority { font-size:9px; font-weight:700; padding:3px 7px; border-radius:4px; text-transform:uppercase; letter-spacing:.06em; }
+    .ap-priority.critical { background:rgba(239,68,68,.15); color:#FCA5A5; }
+    .ap-priority.high { background:rgba(245,158,11,.15); color:#FCD34D; }
+    .ap-priority.medium { background:rgba(240,101,67,.15); color:#FF8A6E; }
+    .ap-priority.low { background:rgba(59,130,246,.15); color:#93C5FD; }
+    .ap-title { font-size:14px; font-weight:700; margin-bottom:6px; }
+    .ap-desc { font-size:12px; color:var(--text-secondary); margin-bottom:12px; line-height:1.5; }
+    .ap-steps { display:flex; flex-direction:column; gap:6px; margin-bottom:14px; }
+    .ap-step { display:flex; align-items:flex-start; gap:8px; font-size:11px; color:var(--text-secondary); line-height:1.5; }
+    .ap-step-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+    .ap-chip-row { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+    .ap-chip { display:flex; align-items:center; gap:4px; background:rgba(255,255,255,.05); border:1px solid var(--border); border-radius:5px; padding:3px 8px; font-size:10px; font-weight:500; }
+    .ap-chip-dot { width:6px; height:6px; border-radius:50%; }
+    .ap-footer { display:flex; justify-content:space-between; align-items:center; padding-top:10px; border-top:1px solid var(--border); }
+    .ap-deadline { font-size:10px; color:var(--text-muted); }
+    .ap-deadline strong { color:var(--red); }
+    .ap-deadline.ok strong { color:var(--green); }
+    .ap-impact { display:flex; align-items:center; gap:8px; }
+    .ap-impact-label { font-size:10px; color:var(--text-muted); }
+    .ap-impact-track { width:60px; height:4px; background:rgba(255,255,255,.07); border-radius:2px; }
+    .ap-impact-fill { height:100%; border-radius:2px; }
+    .ap-owner-row { display:flex; gap:6px; margin-bottom:10px; align-items:center; }
+    .ap-owner-avatar { width:22px; height:22px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:8px; font-weight:700; color:#fff; }
+
+    /* ── DRILL PANEL ── */
+    #overlay {
+      position:fixed; inset:0; background:rgba(0,0,0,.5); z-index:200;
+      opacity:0; pointer-events:none; transition:opacity .25s;
+    }
+    #overlay.open { opacity:1; pointer-events:all; }
+    #drillPanel {
+      position:fixed; right:-480px; top:0; bottom:0; width:460px;
+      background:#0E1018; border-left:1px solid var(--border);
+      z-index:201; transition:right .28s ease; display:flex; flex-direction:column;
+    }
+    #drillPanel.open { right:0; }
+    .drill-header {
+      padding:20px 22px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:12px;
+    }
+    #drillDot { width:10px; height:10px; border-radius:50%; flex-shrink:0; }
+    #drillTitle { font-size:16px; font-weight:700; flex:1; }
+    #drillCount { font-size:12px; color:var(--text-muted); }
+    .drill-close {
+      width:28px; height:28px; border-radius:6px; background:rgba(255,255,255,.06);
+      border:none; color:var(--text-secondary); cursor:pointer; font-size:16px;
+      display:flex; align-items:center; justify-content:center;
+    }
+    .drill-close:hover { background:rgba(255,255,255,.1); }
+    .drill-search { padding:14px 22px; border-bottom:1px solid var(--border); }
+    .drill-search input {
+      width:100%; background:#0B0C14; border:1px solid var(--border); border-radius:8px;
+      padding:9px 12px; color:var(--text-primary); font-family:'Inter',sans-serif; font-size:13px;
+    }
+    .drill-search input:focus { outline:none; border-color:var(--orange); }
+    .drill-body { flex:1; overflow-y:auto; padding:14px 22px; }
+    .drill-row {
+      padding:12px 0; border-bottom:1px solid rgba(255,255,255,.04);
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+    }
+    .drill-row:last-child { border-bottom:none; }
+    .drill-name { font-size:13px; font-weight:500; }
+    .drill-meta { font-size:11px; color:var(--text-muted); margin-top:2px; }
+    .drill-status { font-size:10px; font-weight:600; padding:3px 8px; border-radius:4px; white-space:nowrap; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align:center; padding:24px; font-size:11px; color:var(--text-muted);
+      border-top:1px solid var(--border); margin-top:16px;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:900px) {
+      .kpi-grid { grid-template-columns:repeat(3,1fr); }
+      .charts-grid { grid-template-columns:1fr; }
+      .engineer-grid { grid-template-columns:repeat(2,1fr); }
+      .ap-grid { grid-template-columns:1fr; }
+      .util-grid { grid-template-columns:1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ═══════ CONFIG SCREEN ═══════ -->
+<div id="configScreen" style="display: none;">
+  <div class="config-box">
+    <div class="config-logo">
+      <div class="config-logo-icon">🚀</div>
+      <div class="config-logo-text">Coralogix <span>Migration Tracker</span></div>
+    </div>
+    <div class="config-title">Connect to Live Data</div>
+    <div class="config-sub">
+      Enter your monday.com personal API token to load live migration data from the <strong>Migration Board</strong>.
+      Your token stays in this browser tab only.
+    </div>
+    <div class="config-label">monday.com API Token</div>
+    <input id="tokenInput" class="config-input" type="password" placeholder="eyJhbGciOiJIUzI1NiJ9..." autocomplete="off">
+    <div class="config-hint">
+      Find it at: monday.com → Profile picture (bottom-left) → <strong>Developers</strong> → <strong>My Access Tokens</strong>
+    </div>
+    <button class="config-btn" onclick="startWithToken()">Load Dashboard →</button>
+    <div id="configErr" class="config-err" style="display: none;">⚠ Could not connect. Check your token and try again.</div>
+  </div>
+</div>
+
+<!-- ═══════ LOADING SCREEN ═══════ -->
+<div id="loadingScreen" style="display: none;">
+  <div class="spinner"></div>
+  <div class="loading-text">Fetching live data from Migration Board…</div>
+</div>
+
+<!-- ═══════ MAIN DASHBOARD ═══════ -->
+<div id="dashboard" style="display: block;">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🚀</div>
+      <div class="logo-text">Coralogix <span>Migration Tracker</span></div>
+    </div>
+    <div class="header-right">
+      <div class="live-badge"><div class="live-dot"></div>Live</div>
+      <div class="last-updated" id="lastUpdated">Updated 18:45:46</div>
+      <button class="refresh-btn" id="refreshBtn" onclick="refreshData()">
+        <span class="spin-icon">↻</span> Refresh
+      </button>
+    </div>
+  </header>
+
+  <div id="errorBanner"></div>
+
+  <nav>
+    <button class="tab-btn active" onclick="switchTab(0,this)">Overview</button>
+    <button class="tab-btn" onclick="switchTab(1,this)">Team Workload</button>
+    <button class="tab-btn" onclick="switchTab(2,this)">At-Risk Items</button>
+    <button class="tab-btn" onclick="switchTab(3,this)">Source Tools</button>
+    <button class="tab-btn" onclick="switchTab(4,this)">Action Plans</button>
+  </nav>
+
+  <!-- ═══ TAB 0: OVERVIEW ═══ -->
+  <div class="tab-panel active" id="tab-0">
+    <div class="kpi-grid" id="kpiGrid">
+    <div class="kpi-card total" onclick="openDrillItems(&#39;All Migrations&#39;,&#39;#F06543&#39;,DATA.allItems)">
+      <div class="kpi-label">Total Migrations</div>
+      <div class="kpi-value">145</div>
+      <div class="kpi-sub">Active migration board</div>
+    </div>
+    <div class="kpi-card finished" onclick="openDrill(&#39;Finished&#39;,&#39;#007eb5&#39;)">
+      <div class="kpi-label">Finished</div>
+      <div class="kpi-value">108</div>
+      <div class="kpi-sub">74% completion rate</div>
+    </div>
+    <div class="kpi-card inprogress" onclick="openDrillItems(&#39;In Progress&#39;,&#39;#06B6D4&#39;,[&#39;On Track&#39;,&#39;WIP&#39;,&#39;In Progress - Delayed&#39;,&#39;For coming week&#39;].flatMap(k=&gt;DATA.itemsByStatus[k]||[]))">
+      <div class="kpi-label">In Progress</div>
+      <div class="kpi-value">15</div>
+      <div class="kpi-sub">Active this sprint</div>
+    </div>
+    <div class="kpi-card atrisk" onclick="openDrillItems(&#39;At Risk&#39;,DATA.itemsByStatus[&#39;Stuck&#39;]?&#39;#bb3354&#39;:&#39;#EF4444&#39;,[" stuck","off="" track","stopped="" due="" to="" churn"].flatmap(k="">DATA.itemsByStatus[k]||[]))"&gt;
+      <div class="kpi-label">At Risk</div>
+      <div class="kpi-value">6</div>
+      <div class="kpi-sub">Stuck / Off Track / Churned</div>
+    </div>
+    <div class="kpi-card pipeline" onclick="openDrill(&#39;Pipeline&#39;,&#39;#fdab3d&#39;)">
+      <div class="kpi-label">Pipeline</div>
+      <div class="kpi-value">2</div>
+      <div class="kpi-sub">Not yet started</div>
+    </div>
+  </div>
+    <div class="charts-grid">
+      <div class="chart-card">
+        <div class="chart-title">Migration Status</div>
+        <div class="chart-subtitle">Distribution across all statuses</div>
+        <div class="chart-hint" style="color:var(--orange-light);font-size:11px;">👆 Click any segment to view accounts</div>
+        <div class="chart-container"><canvas id="donutChart" style="cursor: pointer; display: block; box-sizing: border-box; height: 280px; width: 668px;" width="1336" height="560"></canvas></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">Regional Distribution</div>
+        <div class="chart-subtitle">Migrations by geography</div>
+        <div class="chart-hint">👆 Click any bar to see accounts</div>
+        <div class="chart-container"><canvas id="geoChart" style="cursor: pointer; display: block; box-sizing: border-box; height: 280px; width: 668px;" width="1336" height="560"></canvas></div>
+      </div>
+      <div class="chart-card full-width">
+        <div class="chart-title">Overall Progress</div>
+        <div class="chart-subtitle">Migration portfolio status at a glance</div>
+        <div id="batteryContainer">
+    <div class="battery-wrap">
+      <div class="battery-bar"><div class="battery-seg" title="Finished: 108 (74.5%)" style="width:74.5%;background:#007eb5;flex-shrink:0;" onclick="openDrillItems(&#39;Finished&#39;,&#39;#007eb5&#39;,[" finished"].flatmap(k="">DATA.itemsByStatus[k]||[]).map(i=&gt;({...i,status:i.status})))"&gt;
+      <span>108</span>
+    </div><div class="battery-seg" title="On Track: 12 (8.3%)" style="width:8.3%;background:#00c875;flex-shrink:0;" onclick="openDrillItems(&#39;On Track&#39;,&#39;#00c875&#39;,[" on="" track"].flatmap(k="">DATA.itemsByStatus[k]||[]).map(i=&gt;({...i,status:i.status})))"&gt;
+      <span>12</span>
+    </div><div class="battery-seg" title="WIP: 3 (2.1%)" style="width:2.1%;background:#9ca3af;flex-shrink:0;" onclick="openDrillItems(&#39;WIP&#39;,&#39;#9ca3af&#39;,[" wip","in="" progress="" -="" delayed","for="" coming="" week"].flatmap(k="">DATA.itemsByStatus[k]||[]).map(i=&gt;({...i,status:i.status})))"&gt;
+      
+    </div><div class="battery-seg" title="Pipeline: 2 (1.4%)" style="width:1.4%;background:#fdab3d;flex-shrink:0;" onclick="openDrillItems(&#39;Pipeline&#39;,&#39;#fdab3d&#39;,[" pipeline","introduction="" to="" customer"].flatmap(k="">DATA.itemsByStatus[k]||[]).map(i=&gt;({...i,status:i.status})))"&gt;
+      
+    </div><div class="battery-seg" title="On Hold: 8 (5.5%)" style="width:5.5%;background:#cab641;flex-shrink:0;" onclick="openDrillItems(&#39;On Hold&#39;,&#39;#cab641&#39;,[" on="" hold="" -="" integration","on="" access","customer="" review="" pending","awaiting="" task="" ticket","sales="" signoff="" pending","snowbit="" devops="" integration="" reaseach="" team="" review"].flatmap(k="">DATA.itemsByStatus[k]||[]).map(i=&gt;({...i,status:i.status})))"&gt;
+      <span>8</span>
+    </div><div class="battery-seg" title="At Risk: 6 (4.1%)" style="width:4.1%;background:#bb3354;flex-shrink:0;" onclick="openDrillItems(&#39;At Risk&#39;,&#39;#bb3354&#39;,[" stuck","off="" track","stopped="" due="" to="" churn"].flatmap(k="">DATA.itemsByStatus[k]||[]).map(i=&gt;({...i,status:i.status})))"&gt;
+      
+    </div><div class="battery-seg" title="Delegated: 6 (4.1%)" style="width:4.1%;background:#757575;flex-shrink:0;" onclick="openDrillItems(&#39;Delegated&#39;,&#39;#757575&#39;,[" delegated="" to="" tam","tracker="" missing","cancelled"].flatmap(k="">DATA.itemsByStatus[k]||[]).map(i=&gt;({...i,status:i.status})))"&gt;
+      
+    </div></div>
+      <div class="battery-legend"><div class="battery-legend-item" onclick="openDrillItems(&#39;Finished&#39;,&#39;#007eb5&#39;,[" finished"].flatmap(k="">DATA.itemsByStatus[k]||[]))"&gt;
+      <div class="battery-dot" style="background:#007eb5"></div>
+      <span>Finished: <strong style="color:var(--text-primary)">108</strong> (74.5%)</span>
+    </div><div class="battery-legend-item" onclick="openDrillItems(&#39;On Track&#39;,&#39;#00c875&#39;,[" on="" track"].flatmap(k="">DATA.itemsByStatus[k]||[]))"&gt;
+      <div class="battery-dot" style="background:#00c875"></div>
+      <span>On Track: <strong style="color:var(--text-primary)">12</strong> (8.3%)</span>
+    </div><div class="battery-legend-item" onclick="openDrillItems(&#39;WIP&#39;,&#39;#9ca3af&#39;,[" wip","in="" progress="" -="" delayed","for="" coming="" week"].flatmap(k="">DATA.itemsByStatus[k]||[]))"&gt;
+      <div class="battery-dot" style="background:#9ca3af"></div>
+      <span>WIP: <strong style="color:var(--text-primary)">3</strong> (2.1%)</span>
+    </div><div class="battery-legend-item" onclick="openDrillItems(&#39;Pipeline&#39;,&#39;#fdab3d&#39;,[" pipeline","introduction="" to="" customer"].flatmap(k="">DATA.itemsByStatus[k]||[]))"&gt;
+      <div class="battery-dot" style="background:#fdab3d"></div>
+      <span>Pipeline: <strong style="color:var(--text-primary)">2</strong> (1.4%)</span>
+    </div><div class="battery-legend-item" onclick="openDrillItems(&#39;On Hold&#39;,&#39;#cab641&#39;,[" on="" hold="" -="" integration","on="" access","customer="" review="" pending","awaiting="" task="" ticket","sales="" signoff="" pending","snowbit="" devops="" integration="" reaseach="" team="" review"].flatmap(k="">DATA.itemsByStatus[k]||[]))"&gt;
+      <div class="battery-dot" style="background:#cab641"></div>
+      <span>On Hold: <strong style="color:var(--text-primary)">8</strong> (5.5%)</span>
+    </div><div class="battery-legend-item" onclick="openDrillItems(&#39;At Risk&#39;,&#39;#bb3354&#39;,[" stuck","off="" track","stopped="" due="" to="" churn"].flatmap(k="">DATA.itemsByStatus[k]||[]))"&gt;
+      <div class="battery-dot" style="background:#bb3354"></div>
+      <span>At Risk: <strong style="color:var(--text-primary)">6</strong> (4.1%)</span>
+    </div><div class="battery-legend-item" onclick="openDrillItems(&#39;Delegated&#39;,&#39;#757575&#39;,[" delegated="" to="" tam","tracker="" missing","cancelled"].flatmap(k="">DATA.itemsByStatus[k]||[]))"&gt;
+      <div class="battery-dot" style="background:#757575"></div>
+      <span>Delegated: <strong style="color:var(--text-primary)">6</strong> (4.1%)</span>
+    </div></div>
+    </div>
+  </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB 1: TEAM WORKLOAD ═══ -->
+  <div class="tab-panel" id="tab-1">
+    <div class="charts-grid">
+      <div class="chart-card full-width">
+        <div class="chart-title">Team Workload Distribution</div>
+        <div class="chart-subtitle" id="teamChartSubtitle">Active migrations per engineer · Avg 3.6 per engineer · <span style="color:var(--green);">■</span> Finished shown below each bar</div>
+        <div class="chart-hint">👆 Click any bar to see their migrations</div>
+        <div class="chart-container team"><canvas id="teamChart" style="cursor: pointer; display: block; box-sizing: border-box; height: 370px; width: 1402px;" height="740" width="2804"></canvas></div>
+      </div>
+    </div>
+    <div id="engProfileGrid" class="engineer-grid">
+      <div class="eng-profile-card" onclick="openDrillOwner(&#39;Radhika Bhatia&#39;,&#39;#F06543&#39;)">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;background:linear-gradient(90deg,#F06543,#FF8A6E);"></div>
+        <div class="eng-profile-top">
+          <div>
+            <div class="eng-profile-name">Radhika Bhatia</div>
+            <div class="eng-profile-meta">5 tasks &nbsp;<span style="color:#10B981;font-weight:600;">· ✓ 0 finished</span></div>
+          </div>
+          <div><svg width="84" height="84" viewBox="0 0 84 84">
+    <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="7"></circle>
+    <circle cx="42" cy="42" r="34" fill="none" stroke="#F06543" stroke-width="7" stroke-dasharray="213.63" stroke-dashoffset="213.63" stroke-linecap="round" transform="rotate(-90 42 42)"></circle>
+    <text x="42" y="42" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#F06543">0%</text>
+  </svg></div>
+        </div>
+        <div class="eng-stat-grid">
+          <div class="eng-stat-box"><div class="eng-stat-label">Pending</div><div class="eng-stat-value eng-stat-pending">2</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Done</div><div class="eng-stat-value eng-stat-done">0</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Blocked</div><div class="eng-stat-value eng-stat-blocked">3</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Not Started</div><div class="eng-stat-value eng-stat-other">0</div></div>
+        </div>
+        <div class="eng-progress-bar"><div class="eng-progress-fill" style="width:0%;background:linear-gradient(90deg,#F06543,#FF8A6E);"></div></div>
+      </div>
+      <div class="eng-profile-card" onclick="openDrillOwner(&#39;Krishna Singh&#39;,&#39;#06B6D4&#39;)">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;background:linear-gradient(90deg,#06B6D4,#67E8F9);"></div>
+        <div class="eng-profile-top">
+          <div>
+            <div class="eng-profile-name">Krishna Singh</div>
+            <div class="eng-profile-meta">5 tasks &nbsp;<span style="color:#10B981;font-weight:600;">· ✓ 0 finished</span></div>
+          </div>
+          <div><svg width="84" height="84" viewBox="0 0 84 84">
+    <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="7"></circle>
+    <circle cx="42" cy="42" r="34" fill="none" stroke="#06B6D4" stroke-width="7" stroke-dasharray="213.63" stroke-dashoffset="213.63" stroke-linecap="round" transform="rotate(-90 42 42)"></circle>
+    <text x="42" y="42" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#06B6D4">0%</text>
+  </svg></div>
+        </div>
+        <div class="eng-stat-grid">
+          <div class="eng-stat-box"><div class="eng-stat-label">Pending</div><div class="eng-stat-value eng-stat-pending">4</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Done</div><div class="eng-stat-value eng-stat-done">0</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Blocked</div><div class="eng-stat-value eng-stat-blocked">1</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Not Started</div><div class="eng-stat-value eng-stat-other">0</div></div>
+        </div>
+        <div class="eng-progress-bar"><div class="eng-progress-fill" style="width:0%;background:linear-gradient(90deg,#06B6D4,#67E8F9);"></div></div>
+      </div>
+      <div class="eng-profile-card" onclick="openDrillOwner(&#39;Kartik Dudeja&#39;,&#39;#10B981&#39;)">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;background:linear-gradient(90deg,#10B981,#34D399);"></div>
+        <div class="eng-profile-top">
+          <div>
+            <div class="eng-profile-name">Kartik Dudeja</div>
+            <div class="eng-profile-meta">4 tasks &nbsp;<span style="color:#10B981;font-weight:600;">· ✓ 0 finished</span></div>
+          </div>
+          <div><svg width="84" height="84" viewBox="0 0 84 84">
+    <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="7"></circle>
+    <circle cx="42" cy="42" r="34" fill="none" stroke="#10B981" stroke-width="7" stroke-dasharray="213.63" stroke-dashoffset="213.63" stroke-linecap="round" transform="rotate(-90 42 42)"></circle>
+    <text x="42" y="42" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#10B981">0%</text>
+  </svg></div>
+        </div>
+        <div class="eng-stat-grid">
+          <div class="eng-stat-box"><div class="eng-stat-label">Pending</div><div class="eng-stat-value eng-stat-pending">2</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Done</div><div class="eng-stat-value eng-stat-done">0</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Blocked</div><div class="eng-stat-value eng-stat-blocked">1</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Not Started</div><div class="eng-stat-value eng-stat-other">1</div></div>
+        </div>
+        <div class="eng-progress-bar"><div class="eng-progress-fill" style="width:0%;background:linear-gradient(90deg,#10B981,#34D399);"></div></div>
+      </div>
+      <div class="eng-profile-card" onclick="openDrillOwner(&#39;Yogita Grewal&#39;,&#39;#EF4444&#39;)">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;background:linear-gradient(90deg,#EF4444,#F87171);"></div>
+        <div class="eng-profile-top">
+          <div>
+            <div class="eng-profile-name">Yogita Grewal</div>
+            <div class="eng-profile-meta">3 tasks &nbsp;<span style="color:#10B981;font-weight:600;">· ✓ 0 finished</span></div>
+          </div>
+          <div><svg width="84" height="84" viewBox="0 0 84 84">
+    <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="7"></circle>
+    <circle cx="42" cy="42" r="34" fill="none" stroke="#EF4444" stroke-width="7" stroke-dasharray="213.63" stroke-dashoffset="213.63" stroke-linecap="round" transform="rotate(-90 42 42)"></circle>
+    <text x="42" y="42" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#EF4444">0%</text>
+  </svg></div>
+        </div>
+        <div class="eng-stat-grid">
+          <div class="eng-stat-box"><div class="eng-stat-label">Pending</div><div class="eng-stat-value eng-stat-pending">2</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Done</div><div class="eng-stat-value eng-stat-done">0</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Blocked</div><div class="eng-stat-value eng-stat-blocked">1</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Not Started</div><div class="eng-stat-value eng-stat-other">0</div></div>
+        </div>
+        <div class="eng-progress-bar"><div class="eng-progress-fill" style="width:0%;background:linear-gradient(90deg,#EF4444,#F87171);"></div></div>
+      </div>
+      <div class="eng-profile-card" onclick="openDrillOwner(&#39;Saksham Sharma&#39;,&#39;#F59E0B&#39;)">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;background:linear-gradient(90deg,#F59E0B,#FCD34D);"></div>
+        <div class="eng-profile-top">
+          <div>
+            <div class="eng-profile-name">Saksham Sharma</div>
+            <div class="eng-profile-meta">3 tasks &nbsp;<span style="color:#10B981;font-weight:600;">· ✓ 0 finished</span></div>
+          </div>
+          <div><svg width="84" height="84" viewBox="0 0 84 84">
+    <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="7"></circle>
+    <circle cx="42" cy="42" r="34" fill="none" stroke="#F59E0B" stroke-width="7" stroke-dasharray="213.63" stroke-dashoffset="213.63" stroke-linecap="round" transform="rotate(-90 42 42)"></circle>
+    <text x="42" y="42" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#F59E0B">0%</text>
+  </svg></div>
+        </div>
+        <div class="eng-stat-grid">
+          <div class="eng-stat-box"><div class="eng-stat-label">Pending</div><div class="eng-stat-value eng-stat-pending">3</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Done</div><div class="eng-stat-value eng-stat-done">0</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Blocked</div><div class="eng-stat-value eng-stat-blocked">0</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Not Started</div><div class="eng-stat-value eng-stat-other">0</div></div>
+        </div>
+        <div class="eng-progress-bar"><div class="eng-progress-fill" style="width:0%;background:linear-gradient(90deg,#F59E0B,#FCD34D);"></div></div>
+      </div>
+      <div class="eng-profile-card" onclick="openDrillOwner(&#39;Himanshi Kanojiya&#39;,&#39;#FF8A6E&#39;)">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;background:linear-gradient(90deg,#F06543,#06B6D4);"></div>
+        <div class="eng-profile-top">
+          <div>
+            <div class="eng-profile-name">Himanshi Kanojiya</div>
+            <div class="eng-profile-meta">3 tasks &nbsp;<span style="color:#10B981;font-weight:600;">· ✓ 0 finished</span></div>
+          </div>
+          <div><svg width="84" height="84" viewBox="0 0 84 84">
+    <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="7"></circle>
+    <circle cx="42" cy="42" r="34" fill="none" stroke="#FF8A6E" stroke-width="7" stroke-dasharray="213.63" stroke-dashoffset="213.63" stroke-linecap="round" transform="rotate(-90 42 42)"></circle>
+    <text x="42" y="42" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#FF8A6E">0%</text>
+  </svg></div>
+        </div>
+        <div class="eng-stat-grid">
+          <div class="eng-stat-box"><div class="eng-stat-label">Pending</div><div class="eng-stat-value eng-stat-pending">2</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Done</div><div class="eng-stat-value eng-stat-done">0</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Blocked</div><div class="eng-stat-value eng-stat-blocked">1</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Not Started</div><div class="eng-stat-value eng-stat-other">0</div></div>
+        </div>
+        <div class="eng-progress-bar"><div class="eng-progress-fill" style="width:0%;background:linear-gradient(90deg,#F06543,#06B6D4);"></div></div>
+      </div>
+      <div class="eng-profile-card" onclick="openDrillOwner(&#39;Sachin Rawat&#39;,&#39;#67E8F9&#39;)">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;background:linear-gradient(90deg,#67E8F9,#06B6D4);"></div>
+        <div class="eng-profile-top">
+          <div>
+            <div class="eng-profile-name">Sachin Rawat</div>
+            <div class="eng-profile-meta">2 tasks &nbsp;<span style="color:#10B981;font-weight:600;">· ✓ 0 finished</span></div>
+          </div>
+          <div><svg width="84" height="84" viewBox="0 0 84 84">
+    <circle cx="42" cy="42" r="34" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="7"></circle>
+    <circle cx="42" cy="42" r="34" fill="none" stroke="#67E8F9" stroke-width="7" stroke-dasharray="213.63" stroke-dashoffset="213.63" stroke-linecap="round" transform="rotate(-90 42 42)"></circle>
+    <text x="42" y="42" text-anchor="middle" dominant-baseline="central" font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="#67E8F9">0%</text>
+  </svg></div>
+        </div>
+        <div class="eng-stat-grid">
+          <div class="eng-stat-box"><div class="eng-stat-label">Pending</div><div class="eng-stat-value eng-stat-pending">1</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Done</div><div class="eng-stat-value eng-stat-done">0</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Blocked</div><div class="eng-stat-value eng-stat-blocked">1</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Not Started</div><div class="eng-stat-value eng-stat-other">0</div></div>
+        </div>
+        <div class="eng-progress-bar"><div class="eng-progress-fill" style="width:0%;background:linear-gradient(90deg,#67E8F9,#06B6D4);"></div></div>
+      </div></div>
+    <div class="chart-card" style="margin-top:20px;">
+      <div class="chart-title">Team Utilization</div>
+      <div class="chart-subtitle">Relative workload vs team average</div>
+      <div id="utilGrid" class="util-grid" style="margin-top:16px;">
+      <div class="util-row">
+        <div class="util-avatar" style="background:linear-gradient(90deg,#F06543,#FF8A6E);">RB</div>
+        <div class="util-bar-wrap">
+          <div class="util-name">Radhika Bhatia</div>
+          <div class="util-bar-track"><div class="util-bar-fill" style="width:70%;background:#EF4444;"></div></div>
+          <div class="util-meta">5 tasks · 140% of avg (3.6)</div>
+        </div>
+        <div class="util-badge overloaded">OVERLOADED</div>
+      </div>
+      <div class="util-row">
+        <div class="util-avatar" style="background:linear-gradient(90deg,#06B6D4,#67E8F9);">KS</div>
+        <div class="util-bar-wrap">
+          <div class="util-name">Krishna Singh</div>
+          <div class="util-bar-track"><div class="util-bar-fill" style="width:70%;background:#EF4444;"></div></div>
+          <div class="util-meta">5 tasks · 140% of avg (3.6)</div>
+        </div>
+        <div class="util-badge overloaded">OVERLOADED</div>
+      </div>
+      <div class="util-row">
+        <div class="util-avatar" style="background:linear-gradient(90deg,#10B981,#34D399);">KD</div>
+        <div class="util-bar-wrap">
+          <div class="util-name">Kartik Dudeja</div>
+          <div class="util-bar-track"><div class="util-bar-fill" style="width:55.99999999999999%;background:#F59E0B;"></div></div>
+          <div class="util-meta">4 tasks · 112% of avg (3.6)</div>
+        </div>
+        <div class="util-badge high">HIGH LOAD</div>
+      </div>
+      <div class="util-row">
+        <div class="util-avatar" style="background:linear-gradient(90deg,#EF4444,#F87171);">YG</div>
+        <div class="util-bar-wrap">
+          <div class="util-name">Yogita Grewal</div>
+          <div class="util-bar-track"><div class="util-bar-fill" style="width:42%;background:#10B981;"></div></div>
+          <div class="util-meta">3 tasks · 84% of avg (3.6)</div>
+        </div>
+        <div class="util-badge balanced">BALANCED</div>
+      </div>
+      <div class="util-row">
+        <div class="util-avatar" style="background:linear-gradient(90deg,#F59E0B,#FCD34D);">SS</div>
+        <div class="util-bar-wrap">
+          <div class="util-name">Saksham Sharma</div>
+          <div class="util-bar-track"><div class="util-bar-fill" style="width:42%;background:#10B981;"></div></div>
+          <div class="util-meta">3 tasks · 84% of avg (3.6)</div>
+        </div>
+        <div class="util-badge balanced">BALANCED</div>
+      </div>
+      <div class="util-row">
+        <div class="util-avatar" style="background:linear-gradient(90deg,#F06543,#06B6D4);">HK</div>
+        <div class="util-bar-wrap">
+          <div class="util-name">Himanshi Kanojiya</div>
+          <div class="util-bar-track"><div class="util-bar-fill" style="width:42%;background:#10B981;"></div></div>
+          <div class="util-meta">3 tasks · 84% of avg (3.6)</div>
+        </div>
+        <div class="util-badge balanced">BALANCED</div>
+      </div>
+      <div class="util-row">
+        <div class="util-avatar" style="background:linear-gradient(90deg,#67E8F9,#06B6D4);">SR</div>
+        <div class="util-bar-wrap">
+          <div class="util-name">Sachin Rawat</div>
+          <div class="util-bar-track"><div class="util-bar-fill" style="width:27.999999999999996%;background:#3B82F6;"></div></div>
+          <div class="util-meta">2 tasks · 56% of avg (3.6)</div>
+        </div>
+        <div class="util-badge under">UNDERUTILIZED</div>
+      </div></div>
+      <div id="utilAlerts" class="util-alert-section"><div class="util-alert-title">⚠ Workload Alerts</div><div class="util-alert-row">🔴 <strong>Radhika Bhatia</strong> is at <strong>140%</strong> of team average (5 tasks). Consider redistributing to underutilized engineers.</div><div class="util-alert-row">🔴 <strong>Krishna Singh</strong> is at <strong>140%</strong> of team average (5 tasks). Consider redistributing to underutilized engineers.</div><div class="util-alert-row" style="background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.2);">🔵 <strong>Sachin Rawat</strong> has capacity — only <strong>2 tasks</strong> (56% of avg). Consider assigning more.</div></div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB 2: AT-RISK ═══ -->
+  <div class="tab-panel" id="tab-2">
+    <div class="alert-banner" id="atRiskBanner">
+      <div class="alert-dot"></div>
+      <span id="atRiskBannerText"><strong>6 migrations require immediate attention</strong> — Off Track, Stuck, or Stopped due to churn.</span>
+    </div>
+    <div class="chart-card">
+      <table class="risk-table" id="riskTable">
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>Status</th>
+            <th>Owner</th>
+            <th>Region</th>
+            <th>Priority</th>
+          </tr>
+        </thead>
+        <tbody id="riskTableBody">
+      <tr style="cursor:pointer;" onclick="openDrillItems(&#39;Proofpoint - Splunk&#39;,&#39;#bb3354&#39;,[{" id":"10774003453","name":"proofpoint="" -="" splunk","status":"stuck","owner":"yogita="" grewal","region":"","source":"splunk","startdate":"2026-01-21","enddate":"2026-03-13"}])"="">
+        <td style="font-weight:600;">Proofpoint - Splunk</td>
+        <td><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;background:#bb335422;color:#bb3354;">Stuck</span></td>
+        <td style="color:var(--text-secondary);">Yogita Grewal</td>
+        <td style="color:var(--text-muted);">—</td>
+        <td><span class="risk-priority prio-critical">Critical</span></td>
+      </tr>
+      <tr style="cursor:pointer;" onclick="openDrillItems(&#39;NeoGames - Grafana&#39;,&#39;#bb3354&#39;,[{" id":"11382082848","name":"neogames="" -="" grafana","status":"stuck","owner":"krishna="" singh","region":"","source":"grafana,="" coralogix="" opensearch","startdate":"","enddate":""}])"="">
+        <td style="font-weight:600;">NeoGames - Grafana</td>
+        <td><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;background:#bb335422;color:#bb3354;">Stuck</span></td>
+        <td style="color:var(--text-secondary);">Krishna Singh</td>
+        <td style="color:var(--text-muted);">—</td>
+        <td><span class="risk-priority prio-critical">Critical</span></td>
+      </tr>
+      <tr style="cursor:pointer;" onclick="openDrillItems(&#39;Morrisons - DD&#39;,&#39;#df2f4a&#39;,[{" id":"10971789974","name":"morrisons="" -="" dd","status":"off="" track","owner":"himanshi="" kanojiya","region":"","source":"datadog","startdate":"2026-02-17","enddate":""}])"="">
+        <td style="font-weight:600;">Morrisons - DD</td>
+        <td><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;background:#df2f4a22;color:#df2f4a;">Off Track</span></td>
+        <td style="color:var(--text-secondary);">Himanshi Kanojiya</td>
+        <td style="color:var(--text-muted);">—</td>
+        <td><span class="risk-priority prio-high">High</span></td>
+      </tr>
+      <tr style="cursor:pointer;" onclick="openDrillItems(&#39;Remedio - grafana + alertmanager&#39;,&#39;#df2f4a&#39;,[{" id":"11157121346","name":"remedio="" -="" grafana="" +="" alertmanager","status":"off="" track","owner":"kartik="" dudeja","region":"israel","source":"grafana,="" alert="" manager","startdate":"2026-02-18","enddate":"2026-03-13"}])"="">
+        <td style="font-weight:600;">Remedio - grafana + alertmanager</td>
+        <td><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;background:#df2f4a22;color:#df2f4a;">Off Track</span></td>
+        <td style="color:var(--text-secondary);">Kartik Dudeja</td>
+        <td style="color:var(--text-muted);">Israel</td>
+        <td><span class="risk-priority prio-high">High</span></td>
+      </tr>
+      <tr style="cursor:pointer;" onclick="openDrillItems(&#39;Outreach&#39;,&#39;#ff007f&#39;,[{" id":"6452599809","name":"outreach","status":"stopped="" due="" to="" churn","owner":"—","region":"us","source":"datadog","startdate":"2023-08-21","enddate":"2023-10-06"}])"="">
+        <td style="font-weight:600;">Outreach</td>
+        <td><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;background:#ff007f22;color:#ff007f;">Stopped due to churn</span></td>
+        <td style="color:var(--text-secondary);">—</td>
+        <td style="color:var(--text-muted);">US</td>
+        <td><span class="risk-priority prio-high">High</span></td>
+      </tr>
+      <tr style="cursor:pointer;" onclick="openDrillItems(&#39;HT Media&#39;,&#39;#ff007f&#39;,[{" id":"18380657172","name":"ht="" media","status":"stopped="" due="" to="" churn","owner":"—","region":"","source":"new="" relic","startdate":"2025-12-01","enddate":"2025-12-15"}])"="">
+        <td style="font-weight:600;">HT Media</td>
+        <td><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;background:#ff007f22;color:#ff007f;">Stopped due to churn</span></td>
+        <td style="color:var(--text-secondary);">—</td>
+        <td style="color:var(--text-muted);">—</td>
+        <td><span class="risk-priority prio-high">High</span></td>
+      </tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══ TAB 3: SOURCE TOOLS ═══ -->
+  <div class="tab-panel" id="tab-3">
+    <div class="source-kpi-row" id="sourceKpiRow">
+    <div class="source-kpi" onclick="openDrillItems(&#39;DataDog&#39;,&#39;#F06543&#39;,DATA.itemsBySource[&#39;DataDog&#39;]||[])">
+      <div class="source-kpi-label">DataDog</div>
+      <div class="source-kpi-value">39</div>
+    </div>
+    <div class="source-kpi" onclick="openDrillItems(&#39;New Relic&#39;,&#39;#F06543&#39;,DATA.itemsBySource[&#39;New Relic&#39;]||[])">
+      <div class="source-kpi-label">New Relic</div>
+      <div class="source-kpi-value">23</div>
+    </div>
+    <div class="source-kpi" onclick="openDrillItems(&#39;Grafana&#39;,&#39;#F06543&#39;,DATA.itemsBySource[&#39;Grafana&#39;]||[])">
+      <div class="source-kpi-label">Grafana</div>
+      <div class="source-kpi-value">16</div>
+    </div>
+    <div class="source-kpi" onclick="openDrillItems(&#39;Splunk&#39;,&#39;#F06543&#39;,DATA.itemsBySource[&#39;Splunk&#39;]||[])">
+      <div class="source-kpi-label">Splunk</div>
+      <div class="source-kpi-value">15</div>
+    </div></div>
+    <div class="chart-card">
+      <div class="chart-title">Migrations by Source Tool</div>
+      <div class="chart-subtitle">Number of accounts migrating from each platform</div>
+      <div class="chart-hint">👆 Click any bar to see accounts</div>
+      <div class="chart-container source-chart"><canvas id="sourceChart" style="cursor: pointer; display: block; box-sizing: border-box; height: 320px; width: 1402px;" height="640" width="2804"></canvas></div>
+    </div>
+  </div>
+
+  <!-- ═══ TAB 4: ACTION PLANS ═══ -->
+  <div class="tab-panel" id="tab-4">
+    <div class="ap-filter-row" id="apFilterRow">
+      <button class="ap-filter-btn active" onclick="apFilter(&#39;all&#39;,this)">All</button>
+      <button class="ap-filter-btn" onclick="apFilter(&#39;critical&#39;,this)">🔴 Critical</button>
+      <button class="ap-filter-btn" onclick="apFilter(&#39;high&#39;,this)">🟡 High</button>
+      <button class="ap-filter-btn" onclick="apFilter(&#39;medium&#39;,this)">🟠 Medium</button>
+      <button class="ap-filter-btn" onclick="apFilter(&#39;low&#39;,this)">🔵 Low</button>
+    </div>
+    <div class="ap-grid" id="apGrid">
+      <div class="ap-card" data-priority="critical">
+        <div class="ap-header">
+          <span class="ap-priority critical">CRITICAL</span>
+        </div>
+        <div class="ap-title">Unblock 2 Stuck Migrations</div>
+        <div class="ap-desc">Proofpoint - Splunk, NeoGames - Grafana — currently STUCK and blocking revenue recognition.</div>
+        <div class="ap-chip-row"><div class="ap-chip"><div class="ap-chip-dot" style="background:#bb3354;"></div>Proofpoint - Splunk</div><div class="ap-chip"><div class="ap-chip-dot" style="background:#bb3354;"></div>NeoGames - Grafana</div></div>
+        <div class="ap-steps"><div class="ap-step"><div class="ap-step-dot" style="background:#EF4444;"></div>Identify root cause for each stuck item (access, integration, or customer-side)</div><div class="ap-step"><div class="ap-step-dot" style="background:#EF4444;"></div>Schedule immediate sync with customer or relevant internal team</div><div class="ap-step"><div class="ap-step-dot" style="background:#EF4444;"></div>Escalate to leadership if unblocked for more than 2 weeks</div><div class="ap-step"><div class="ap-step-dot" style="background:#EF4444;"></div>Update status to On Track or flag for On Hold with clear ETA</div></div>
+        <div class="ap-footer">
+          <div class="ap-deadline">⏱ <strong>Immediate</strong></div>
+          <div class="ap-impact">
+            <span class="ap-impact-label">Impact</span>
+            <div class="ap-impact-track"><div class="ap-impact-fill" style="width:90%;background:#EF4444;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ap-card" data-priority="critical">
+        <div class="ap-header">
+          <span class="ap-priority critical">CRITICAL</span>
+        </div>
+        <div class="ap-title">Recover 2 Off-Track Migrations</div>
+        <div class="ap-desc">Morrisons - DD, Remedio - grafana + alertmanager are off schedule. Missed milestones risk churn.</div>
+        <div class="ap-chip-row"><div class="ap-chip"><div class="ap-chip-dot" style="background:#df2f4a;"></div>Morrisons - DD</div><div class="ap-chip"><div class="ap-chip-dot" style="background:#df2f4a;"></div>Remedio - grafana + alertmanager</div></div>
+        <div class="ap-steps"><div class="ap-step"><div class="ap-step-dot" style="background:#EF4444;"></div>Review current blockers with assigned engineers</div><div class="ap-step"><div class="ap-step-dot" style="background:#EF4444;"></div>Reset timeline expectations with the customer</div><div class="ap-step"><div class="ap-step-dot" style="background:#EF4444;"></div>Create a recovery plan with weekly checkpoints</div><div class="ap-step"><div class="ap-step-dot" style="background:#EF4444;"></div>Consider assigning additional resource if bandwidth allows</div></div>
+        <div class="ap-footer">
+          <div class="ap-deadline">⏱ <strong>This week</strong></div>
+          <div class="ap-impact">
+            <span class="ap-impact-label">Impact</span>
+            <div class="ap-impact-track"><div class="ap-impact-fill" style="width:85%;background:#EF4444;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ap-card" data-priority="high">
+        <div class="ap-header">
+          <span class="ap-priority high">HIGH</span>
+        </div>
+        <div class="ap-title">Rebalance Engineer Workload</div>
+        <div class="ap-desc">Radhika Bhatia, Krishna Singh are at 125%+ capacity. Sachin Rawat has available bandwidth.</div>
+        
+        <div class="ap-steps"><div class="ap-step"><div class="ap-step-dot" style="background:#F59E0B;"></div>Review in-progress items for overloaded engineers</div><div class="ap-step"><div class="ap-step-dot" style="background:#F59E0B;"></div>Move 1-2 Pipeline or On Hold items to Sachin Rawat</div><div class="ap-step"><div class="ap-step-dot" style="background:#F59E0B;"></div>Update Migration Owner column in monday.com</div><div class="ap-step"><div class="ap-step-dot" style="background:#F59E0B;"></div>Confirm handoff with both engineers in next standup</div></div>
+        <div class="ap-footer">
+          <div class="ap-deadline">⏱ <strong>This sprint</strong></div>
+          <div class="ap-impact">
+            <span class="ap-impact-label">Impact</span>
+            <div class="ap-impact-track"><div class="ap-impact-fill" style="width:70%;background:#F59E0B;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ap-card" data-priority="high">
+        <div class="ap-header">
+          <span class="ap-priority high">HIGH</span>
+        </div>
+        <div class="ap-title">Clear On-Hold Backlog (5 items)</div>
+        <div class="ap-desc">5 migrations are on hold. Each hold represents delayed time-to-value for the customer.</div>
+        <div class="ap-chip-row"><div class="ap-chip"><div class="ap-chip-dot" style="background:#cab641;"></div>Modulr (Observability) Phase 2</div><div class="ap-chip"><div class="ap-chip-dot" style="background:#cab641;"></div>OakBrook</div><div class="ap-chip"><div class="ap-chip-dot" style="background:#cab641;"></div>Razorpay metrics</div></div>
+        <div class="ap-steps"><div class="ap-step"><div class="ap-step-dot" style="background:#F59E0B;"></div>Audit each on-hold item — identify what is blocking it</div><div class="ap-step"><div class="ap-step-dot" style="background:#F59E0B;"></div>Separate integration blockers from access blockers</div><div class="ap-step"><div class="ap-step-dot" style="background:#F59E0B;"></div>Send weekly nudges to relevant internal/external teams</div><div class="ap-step"><div class="ap-step-dot" style="background:#F59E0B;"></div>Set auto-escalation after 3 weeks on hold</div></div>
+        <div class="ap-footer">
+          <div class="ap-deadline">⏱ <strong>Next 2 weeks</strong></div>
+          <div class="ap-impact">
+            <span class="ap-impact-label">Impact</span>
+            <div class="ap-impact-track"><div class="ap-impact-fill" style="width:65%;background:#F59E0B;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ap-card" data-priority="medium">
+        <div class="ap-header">
+          <span class="ap-priority medium">MEDIUM</span>
+        </div>
+        <div class="ap-title">Activate 2 Pipeline Migrations</div>
+        <div class="ap-desc">G-Research, Tide are in Pipeline with no active work started.</div>
+        <div class="ap-chip-row"><div class="ap-chip"><div class="ap-chip-dot" style="background:#fdab3d;"></div>G-Research</div><div class="ap-chip"><div class="ap-chip-dot" style="background:#fdab3d;"></div>Tide</div></div>
+        <div class="ap-steps"><div class="ap-step"><div class="ap-step-dot" style="background:#F06543;"></div>Run discovery calls to understand migration scope and timelines</div><div class="ap-step"><div class="ap-step-dot" style="background:#F06543;"></div>Assign engineers based on current capacity</div><div class="ap-step"><div class="ap-step-dot" style="background:#F06543;"></div>Create migration tracker documents for each</div><div class="ap-step"><div class="ap-step-dot" style="background:#F06543;"></div>Set start dates and move status to On Track</div></div>
+        <div class="ap-footer">
+          <div class="ap-deadline">⏱ <strong>Next sprint</strong></div>
+          <div class="ap-impact">
+            <span class="ap-impact-label">Impact</span>
+            <div class="ap-impact-track"><div class="ap-impact-fill" style="width:60%;background:#F06543;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ap-card" data-priority="medium">
+        <div class="ap-header">
+          <span class="ap-priority medium">MEDIUM</span>
+        </div>
+        <div class="ap-title">Chase 2 Customer Sign-Offs</div>
+        <div class="ap-desc">revnera, Archer Phase 1A are awaiting customer validation — a final step before marking as Finished.</div>
+        <div class="ap-chip-row"><div class="ap-chip"><div class="ap-chip-dot" style="background:#579bfc;"></div>revnera</div><div class="ap-chip"><div class="ap-chip-dot" style="background:#579bfc;"></div>Archer Phase 1A</div></div>
+        <div class="ap-steps"><div class="ap-step"><div class="ap-step-dot" style="background:#F06543;"></div>Send a formal sign-off request with a clear checklist</div><div class="ap-step"><div class="ap-step-dot" style="background:#F06543;"></div>Set a 5-business-day response deadline</div><div class="ap-step"><div class="ap-step-dot" style="background:#F06543;"></div>If no response, mark Finished with a documented note</div><div class="ap-step"><div class="ap-step-dot" style="background:#F06543;"></div>Loop in Account CSM to help facilitate customer response</div></div>
+        <div class="ap-footer">
+          <div class="ap-deadline">⏱ <strong>5 business days</strong></div>
+          <div class="ap-impact">
+            <span class="ap-impact-label">Impact</span>
+            <div class="ap-impact-track"><div class="ap-impact-fill" style="width:55%;background:#F06543;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ap-card" data-priority="low">
+        <div class="ap-header">
+          <span class="ap-priority low">LOW</span>
+        </div>
+        <div class="ap-title">Create 1 Missing Migration Tracker</div>
+        <div class="ap-desc">QRT have no migration tracker. Without trackers, scope and progress are invisible.</div>
+        
+        <div class="ap-steps"><div class="ap-step"><div class="ap-step-dot" style="background:#3B82F6;"></div>Identify primary engineer for each tracker-missing item</div><div class="ap-step"><div class="ap-step-dot" style="background:#3B82F6;"></div>Create a migration tracker document from the standard template</div><div class="ap-step"><div class="ap-step-dot" style="background:#3B82F6;"></div>Populate scope, deliverables, and timeline fields</div><div class="ap-step"><div class="ap-step-dot" style="background:#3B82F6;"></div>Update status from Tracker Missing to active status</div></div>
+        <div class="ap-footer">
+          <div class="ap-deadline ok">⏱ <strong>Low urgency</strong></div>
+          <div class="ap-impact">
+            <span class="ap-impact-label">Impact</span>
+            <div class="ap-impact-track"><div class="ap-impact-fill" style="width:40%;background:#3B82F6;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ap-card" data-priority="low">
+        <div class="ap-header">
+          <span class="ap-priority low">LOW</span>
+        </div>
+        <div class="ap-title">Confirm TAM Ownership for 5 Accounts</div>
+        <div class="ap-desc">Pomelo, Kotak &lt;&gt; SpanMetric Migration, SonyLiv are delegated to TAM — verify active handoff and confirm progress.</div>
+        
+        <div class="ap-steps"><div class="ap-step"><div class="ap-step-dot" style="background:#3B82F6;"></div>Confirm TAM has been notified and accepted ownership</div><div class="ap-step"><div class="ap-step-dot" style="background:#3B82F6;"></div>Verify migration tracker exists for each delegated account</div><div class="ap-step"><div class="ap-step-dot" style="background:#3B82F6;"></div>Set a check-in date 2 weeks out to review TAM progress</div><div class="ap-step"><div class="ap-step-dot" style="background:#3B82F6;"></div>Define escalation path if TAM migration stalls</div></div>
+        <div class="ap-footer">
+          <div class="ap-deadline ok">⏱ <strong>Ongoing</strong></div>
+          <div class="ap-impact">
+            <span class="ap-impact-label">Impact</span>
+            <div class="ap-impact-track"><div class="ap-impact-fill" style="width:30%;background:#3B82F6;"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="ap-card" data-priority="low">
+        <div class="ap-header">
+          <span class="ap-priority low">LOW</span>
+        </div>
+        <div class="ap-title">Archive 2 Churned Accounts</div>
+        <div class="ap-desc">Outreach, HT Media — customers have churned. Archive to keep board clean.</div>
+        
+        <div class="ap-steps"><div class="ap-step"><div class="ap-step-dot" style="background:#3B82F6;"></div>Confirm churn with Account Manager or CSM</div><div class="ap-step"><div class="ap-step-dot" style="background:#3B82F6;"></div>Document reason for churn in the Lesson Learnt field</div><div class="ap-step"><div class="ap-step-dot" style="background:#3B82F6;"></div>Move to an archived group or mark as Cancelled</div><div class="ap-step"><div class="ap-step-dot" style="background:#3B82F6;"></div>Extract any transferable learnings for the team</div></div>
+        <div class="ap-footer">
+          <div class="ap-deadline ok">⏱ <strong>Housekeeping</strong></div>
+          <div class="ap-impact">
+            <span class="ap-impact-label">Impact</span>
+            <div class="ap-impact-track"><div class="ap-impact-fill" style="width:20%;background:#3B82F6;"></div></div>
+          </div>
+        </div>
+      </div></div>
+  </div>
+
+</div><!-- /dashboard -->
+
+<!-- ═══════ DRILL-DOWN PANEL ═══════ -->
+<div id="overlay" onclick="closeDrill()" class=""></div>
+<div id="drillPanel" class="">
+  <div class="drill-header">
+    <div id="drillDot" style="background: rgb(0, 126, 181);"></div>
+    <div id="drillTitle">Finished</div>
+    <div id="drillCount">108 accounts</div>
+    <button class="drill-close" onclick="closeDrill()">✕</button>
+  </div>
+  <div class="drill-search">
+    <input id="drillSearch" placeholder="Search accounts…" oninput="filterDrill(this.value)">
+  </div>
+  <div class="drill-body" id="drillBody">
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Turner &amp; Townsend</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Kaltura Alerts</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Khatabook</div>
+          <div class="drill-meta">— · AP1 - Mumbai</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Payu</div>
+          <div class="drill-meta">— · EU</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">10x-banking</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Netrefer</div>
+          <div class="drill-meta">— · EU2 - Stockholm</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Gett</div>
+          <div class="drill-meta">— · EU</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Cloudinary</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Moralis</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Vestaire Collective</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">BirdEye</div>
+          <div class="drill-meta">— · India</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">LexisNexis DD</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">BharatPe</div>
+          <div class="drill-meta">— · India</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Currencies Direct</div>
+          <div class="drill-meta">— · India</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Nutanix</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Tango</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Disqo</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">ActiveFence</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">JFrog</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Meltwater</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Sonyliv</div>
+          <div class="drill-meta">— · India</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Conviva</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Centrica</div>
+          <div class="drill-meta">— · EU</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Soft2bet</div>
+          <div class="drill-meta">— · EU</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Yotpo</div>
+          <div class="drill-meta">— · EU</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Kustomer</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">SauceLab</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Upstox</div>
+          <div class="drill-meta">— · India</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Wiser</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">RNALOGIX</div>
+          <div class="drill-meta">— · EU</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">VIZ.AI</div>
+          <div class="drill-meta">— · EU, US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">WSCSPORTS</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Dazn</div>
+          <div class="drill-meta">— · EU</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Lusha</div>
+          <div class="drill-meta">— · EU</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Aporia- Internal</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Kaltura</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Delhivery</div>
+          <div class="drill-meta">— · India</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Airmeet</div>
+          <div class="drill-meta">— · India</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Lexisnexis Splunk - Phase 1</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Hotstar</div>
+          <div class="drill-meta">— · India</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Xplor - DD</div>
+          <div class="drill-meta">— · EU2 - Stockholm</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">ECI</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">payu - security</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Sophos</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Delhivery (Rework)</div>
+          <div class="drill-meta">— · India</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Kotak</div>
+          <div class="drill-meta">— · India</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Xplor - Splunk</div>
+          <div class="drill-meta">— · EU2 - Stockholm</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Extend</div>
+          <div class="drill-meta">— · US1 - Ohio</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Credgenics</div>
+          <div class="drill-meta">— · AP1 - Mumbai</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Corsearch</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">LHV</div>
+          <div class="drill-meta">— · EU2 - Stockholm</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">PDQ</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">DealHub</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Pacvue</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Tenable</div>
+          <div class="drill-meta">— · EU1</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">BirdEye</div>
+          <div class="drill-meta">— · AP1 - Mumbai</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">LivePerson</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">MyHeritage</div>
+          <div class="drill-meta">— · US1 - Ohio</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">gofundme - sumo</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Ecoplant</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">ludeo</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">QRT</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Axis</div>
+          <div class="drill-meta">— · India</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Winzo</div>
+          <div class="drill-meta">— · AP1 - Mumbai</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Jupiter</div>
+          <div class="drill-meta">— · AP1 - Mumbai</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">SouledStore</div>
+          <div class="drill-meta">— · AP1 - Mumbai</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">kisstera</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Fourthline</div>
+          <div class="drill-meta">— · AP1 - Mumbai</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Appcharge</div>
+          <div class="drill-meta">— · Israel</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">YOUDOTCOM</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Lexis Nexis Spanmetrics Migration</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">kotak - Dashboard Enhancement</div>
+          <div class="drill-meta">— · AP1 - Mumbai</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Jiostar Security SIEM</div>
+          <div class="drill-meta">— · AP1 - Mumbai</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Brightspot</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Advantage</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Voyado</div>
+          <div class="drill-meta">— · EU</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Sofi Observability Saved Searches</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Sofi Observability</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Traveloka - Securit</div>
+          <div class="drill-meta">— · AP1 - Mumbai</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">emed - security</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Modulr</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Caratlane</div>
+          <div class="drill-meta">— · AP1 - Mumbai</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">dLocal - dashboards focused majorly</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">gofundme - Phase 2</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">MoneyGram - Using script</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Sofi - Observability</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">sofi - security</div>
+          <div class="drill-meta">— · US1 - Ohio</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Modulr (Security)</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Lexisnexis Splunk - Phase 2</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">JFROG</div>
+          <div class="drill-meta">— · US</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Moneygram</div>
+          <div class="drill-meta">— · US2 - Oregon</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">moneygram</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Dlocal Tracing alerts</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Opensearch to Custom</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Jiostar</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">mews</div>
+          <div class="drill-meta">— · EU2 - Stockholm</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Algosec</div>
+          <div class="drill-meta">— · EU2 - Stockholm</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">SoFi - Validate and Recreate [Rework]</div>
+          <div class="drill-meta">— · US1 - Ohio</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">LeadSquared - Loggly</div>
+          <div class="drill-meta">— · AP1 - Mumbai</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Akeyless</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">MindenAI</div>
+          <div class="drill-meta">— · AP2 - Singapore</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">NBUC</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Badger</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Global Partners</div>
+          <div class="drill-meta">— · EU</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">happeningxyz - poc</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Modulr &lt;&gt; Script</div>
+          <div class="drill-meta">— · —</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">Pagaya - DD</div>
+          <div class="drill-meta">— · Israel</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div>
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">eToro -DD</div>
+          <div class="drill-meta">— · Israel</div>
+        </div>
+        <span class="drill-status" style="background:#007eb522;color:#007eb5;">Finished</span>
+      </div></div>
+</div>
+
+<footer>Coralogix Migration Tracker &nbsp;·&nbsp; Live data from Monday.com Migration Board &nbsp;·&nbsp; Board ID: 6452599369</footer>
+
+<script>
+// ═══════════════════════════════════════════════════════
+//  CONFIG
+// ═══════════════════════════════════════════════════════
+const BOARD_ID = '6452599369';
+
+// Status colors sourced directly from board settings
+const STATUS_COLORS = {
+  'Finished': '#007eb5',
+  'On Track': '#00c875',
+  'Off Track': '#df2f4a',
+  'Pipeline': '#fdab3d',
+  'In Progress - Delayed': '#9d50dd',
+  'WIP': '#c4c4c4',
+  'Stopped due to churn': '#ff007f',
+  'Customer review pending': '#579bfc',
+  'On hold - Integration': '#cab641',
+  'Stuck': '#bb3354',
+  'Cancelled': '#333333',
+  'Awaiting Task Ticket': '#ffcb00',
+  'For coming week': '#037f4c',
+  'Sales signoff pending': '#ff5ac4',
+  'Snowbit devops integration pending': '#784bd1',
+  'Tracker Missing': '#ff6d3b',
+  'On Hold - Access': '#66ccff',
+  'Delegated to TAM': '#757575',
+  'Awaiting reaseach team review': '#9cd326',
+  'Introduction to customer': '#ff7575',
+};
+
+// Battery grouping for the progress bar
+const BATTERY_GROUPS = [
+  { label: 'Finished',          color: '#007eb5', keys: ['Finished'] },
+  { label: 'On Track',          color: '#00c875', keys: ['On Track'] },
+  { label: 'WIP',               color: '#9ca3af', keys: ['WIP', 'In Progress - Delayed', 'For coming week'] },
+  { label: 'Pipeline',          color: '#fdab3d', keys: ['Pipeline', 'Introduction to customer'] },
+  { label: 'On Hold',           color: '#cab641', keys: ['On hold - Integration', 'On Hold - Access', 'Customer review pending', 'Awaiting Task Ticket', 'Sales signoff pending', 'Snowbit devops integration pending', 'Awaiting reaseach team review'] },
+  { label: 'At Risk',           color: '#bb3354', keys: ['Stuck', 'Off Track', 'Stopped due to churn'] },
+  { label: 'Delegated',         color: '#757575', keys: ['Delegated to TAM', 'Tracker Missing', 'Cancelled'] },
+];
+
+// Engineer team colors
+const ENG_COLORS = {
+  'Radhika Bhatia':    { color:'#F06543', grad:'linear-gradient(90deg,#F06543,#FF8A6E)', initials:'RB' },
+  'Krishna Singh':     { color:'#06B6D4', grad:'linear-gradient(90deg,#06B6D4,#67E8F9)', initials:'KS' },
+  'Kartik Dudeja':     { color:'#10B981', grad:'linear-gradient(90deg,#10B981,#34D399)', initials:'KD' },
+  'Saksham Sharma':    { color:'#F59E0B', grad:'linear-gradient(90deg,#F59E0B,#FCD34D)', initials:'SS' },
+  'Yogita Grewal':     { color:'#EF4444', grad:'linear-gradient(90deg,#EF4444,#F87171)', initials:'YG' },
+  'Himanshi Kanojiya': { color:'#FF8A6E', grad:'linear-gradient(90deg,#F06543,#06B6D4)', initials:'HK' },
+  'Sachin Rawat':      { color:'#67E8F9', grad:'linear-gradient(90deg,#67E8F9,#06B6D4)', initials:'SR' },
+};
+const DEFAULT_ENG_COLORS = ['#F06543','#06B6D4','#10B981','#F59E0B','#EF4444','#FF8A6E','#67E8F9','#A78BFA','#34D399'];
+
+// Risk statuses
+const RISK_STATUSES = ['Stuck', 'Off Track', 'Stopped due to churn'];
+const ENGSTATUS = {
+  done:       ['Finished'],
+  pending:    ['On Track', 'WIP', 'For coming week', 'Customer review pending', 'Awaiting Task Ticket', 'In Progress - Delayed'],
+  blocked:    ['Stuck', 'Off Track', 'Stopped due to churn', 'On Hold - Access', 'On hold - Integration', 'Tracker Missing', 'Sales signoff pending', 'Snowbit devops integration pending'],
+  notStarted: ['Pipeline', 'Delegated to TAM', 'Introduction to customer', 'Awaiting reaseach team review', 'Cancelled'],
+};
+
+// ═══════════════════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════════════════
+let TOKEN = '';
+let CHARTS = {};
+let DATA = null;
+let currentDrillItems = [];
+
+// ═══════════════════════════════════════════════════════
+//  UI HELPERS
+// ═══════════════════════════════════════════════════════
+function showLoading() {
+  document.getElementById('loadingScreen').style.display = 'flex';
+  document.getElementById('dashboard').style.display = 'none';
+}
+function hideLoading() {
+  document.getElementById('loadingScreen').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+}
+function showError(msg) {
+  const el = document.getElementById('errorBanner');
+  el.style.display = 'flex';
+  el.innerHTML = `<span style="color:#EF4444;font-weight:700;margin-right:4px;">⚠</span> ${msg} <button onclick="this.parentElement.style.display='none'" style="margin-left:auto;background:none;border:none;color:#94A3B8;cursor:pointer;">✕</button>`;
+}
+function switchTab(idx, btn) {
+  document.querySelectorAll('.tab-panel').forEach((p,i) => p.classList.toggle('active', i === idx));
+  document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i === idx));
+}
+function apFilter(priority, btn) {
+  document.querySelectorAll('.ap-filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.ap-card').forEach(card => {
+    card.style.display = (priority === 'all' || card.dataset.priority === priority) ? '' : 'none';
+  });
+}
+function destroyChart(id) {
+  if (CHARTS[id]) { CHARTS[id].destroy(); delete CHARTS[id]; }
+}
+
+// ═══════════════════════════════════════════════════════
+//  API
+// ═══════════════════════════════════════════════════════
+async function fetchMondayData(token) {
+  const query = `
+    query GetBoard($boardId: ID!) {
+      boards(ids: [$boardId]) {
+        name
+        items_page(limit: 500) {
+          items {
+            id
+            name
+            column_values(ids: ["status07","multiple_person_mm1aamd","dup__of_region__1","dup__of_geography__1","date57","date4"]) {
+              id
+              text
+            }
+          }
+        }
+      }
+    }
+  `;
+  const res = await fetch('https://api.monday.com/v2', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': token,
+      'API-Version': '2024-01',
+    },
+    body: JSON.stringify({ query, variables: { boardId: BOARD_ID } }),
+  });
+  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+  const json = await res.json();
+  if (json.errors) throw new Error(json.errors[0].message);
+  return json.data;
+}
+
+// ═══════════════════════════════════════════════════════
+//  DATA PARSING
+// ═══════════════════════════════════════════════════════
+function parseData(apiData) {
+  const rawItems = apiData.boards[0].items_page.items;
+
+  const allItems = rawItems.map(item => {
+    const cols = {};
+    item.column_values.forEach(cv => { cols[cv.id] = cv.text || ''; });
+    return {
+      id:       item.id,
+      name:     item.name,
+      status:   cols['status07'] || '—',
+      owner:    cols['multiple_person_mm1aamd'] || '—',
+      region:   cols['dup__of_region__1'] || '',
+      source:   cols['dup__of_geography__1'] || '',
+      startDate: cols['date57'] || '',
+      endDate:   cols['date4'] || '',
+    };
+  });
+
+  // itemsByStatus
+  const itemsByStatus = {};
+  allItems.forEach(item => {
+    if (!itemsByStatus[item.status]) itemsByStatus[item.status] = [];
+    itemsByStatus[item.status].push(item);
+  });
+
+  // itemsByOwner (split comma-separated names)
+  const itemsByOwner = {};
+  allItems.forEach(item => {
+    item.owner.split(',').map(o => o.trim()).filter(o => o && o !== '—').forEach(owner => {
+      if (!itemsByOwner[owner]) itemsByOwner[owner] = [];
+      itemsByOwner[owner].push(item);
+    });
+  });
+
+  // itemsBySource (split comma-separated sources)
+  const itemsBySource = {};
+  allItems.forEach(item => {
+    if (!item.source) return;
+    item.source.split(',').map(s => s.trim()).filter(Boolean).forEach(src => {
+      if (!itemsBySource[src]) itemsBySource[src] = [];
+      itemsBySource[src].push(item);
+    });
+  });
+
+  // itemsByRegion using Geography column values
+  const itemsByRegion = { 'US': [], 'EU': [], 'India': [], 'Israel': [], 'Other': [] };
+  allItems.forEach(item => {
+    const geo = (item.region || '').toLowerCase();
+    if (!geo || geo === '—') { itemsByRegion['Other'].push(item); return; }
+    if (geo.includes('us') || geo.includes('ohio') || geo.includes('oregon')) itemsByRegion['US'].push(item);
+    else if (geo.includes('eu') || geo.includes('ireland') || geo.includes('stockholm')) itemsByRegion['EU'].push(item);
+    else if (geo.includes('india') || geo.includes('mumbai')) itemsByRegion['India'].push(item);
+    else if (geo.includes('israel')) itemsByRegion['Israel'].push(item);
+    else itemsByRegion['Other'].push(item);
+  });
+
+  return { allItems, itemsByStatus, itemsByOwner, itemsBySource, itemsByRegion };
+}
+
+// ═══════════════════════════════════════════════════════
+//  INIT / REFRESH
+// ═══════════════════════════════════════════════════════
+async function startWithToken() {
+  const token = document.getElementById('tokenInput').value.trim();
+  if (!token) return;
+  document.getElementById('configErr').style.display = 'none';
+  document.getElementById('configScreen').style.display = 'none';
+  showLoading();
+  try {
+    TOKEN = token;
+    const apiData = await fetchMondayData(token);
+    DATA = parseData(apiData);
+    hideLoading();
+    renderAll();
+  } catch(e) {
+    document.getElementById('configScreen').style.display = 'flex';
+    hideLoading();
+    document.getElementById('configErr').style.display = 'block';
+    console.error(e);
+  }
+}
+
+async function refreshData() {
+  const btn = document.getElementById('refreshBtn');
+  btn.classList.add('spinning');
+  btn.disabled = true;
+  try {
+    const apiData = await fetchMondayData(TOKEN);
+    DATA = parseData(apiData);
+    renderAll();
+    document.getElementById('lastUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+  } catch(e) {
+    showError('Refresh failed: ' + e.message);
+  } finally {
+    btn.classList.remove('spinning');
+    btn.disabled = false;
+  }
+}
+
+function renderAll() {
+  renderKPIs();
+  renderBattery();
+  renderDonut();
+  renderGeoChart();
+  renderTeamChart();
+  renderEngCards();
+  renderUtilization();
+  renderAtRisk();
+  renderSourceKPIs();
+  renderSourceChart();
+  renderActionPlans();
+  document.getElementById('lastUpdated').textContent = 'Updated ' + new Date().toLocaleTimeString();
+}
+
+// ═══════════════════════════════════════════════════════
+//  KPIs
+// ═══════════════════════════════════════════════════════
+function renderKPIs() {
+  const { allItems, itemsByStatus } = DATA;
+  const total    = allItems.length;
+  const finished = (itemsByStatus['Finished'] || []).length;
+  const inprog   = ['On Track','WIP','In Progress - Delayed','For coming week'].reduce((s,k)=>s+(itemsByStatus[k]||[]).length,0);
+  const atRisk   = RISK_STATUSES.reduce((s,k)=>s+(itemsByStatus[k]||[]).length,0);
+  const pipeline = (itemsByStatus['Pipeline'] || []).length;
+  const pct      = total > 0 ? Math.round(finished/total*100) : 0;
+
+  document.getElementById('kpiGrid').innerHTML = `
+    <div class="kpi-card total" onclick="openDrillItems('All Migrations','#F06543',DATA.allItems)">
+      <div class="kpi-label">Total Migrations</div>
+      <div class="kpi-value">${total}</div>
+      <div class="kpi-sub">Active migration board</div>
+    </div>
+    <div class="kpi-card finished" onclick="openDrill('Finished','#007eb5')">
+      <div class="kpi-label">Finished</div>
+      <div class="kpi-value">${finished}</div>
+      <div class="kpi-sub">${pct}% completion rate</div>
+    </div>
+    <div class="kpi-card inprogress" onclick="openDrillItems('In Progress','#06B6D4',['On Track','WIP','In Progress - Delayed','For coming week'].flatMap(k=>DATA.itemsByStatus[k]||[]))">
+      <div class="kpi-label">In Progress</div>
+      <div class="kpi-value">${inprog}</div>
+      <div class="kpi-sub">Active this sprint</div>
+    </div>
+    <div class="kpi-card atrisk" onclick="openDrillItems('At Risk',DATA.itemsByStatus['Stuck']?'#bb3354':'#EF4444',${JSON.stringify(RISK_STATUSES)}.flatMap(k=>DATA.itemsByStatus[k]||[]))">
+      <div class="kpi-label">At Risk</div>
+      <div class="kpi-value">${atRisk}</div>
+      <div class="kpi-sub">Stuck / Off Track / Churned</div>
+    </div>
+    <div class="kpi-card pipeline" onclick="openDrill('Pipeline','#fdab3d')">
+      <div class="kpi-label">Pipeline</div>
+      <div class="kpi-value">${pipeline}</div>
+      <div class="kpi-sub">Not yet started</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════
+//  BATTERY BAR
+// ═══════════════════════════════════════════════════════
+function renderBattery() {
+  const { itemsByStatus } = DATA;
+  const total = DATA.allItems.length;
+  const groups = BATTERY_GROUPS.map(g => ({
+    ...g, count: g.keys.reduce((s,k) => s+(itemsByStatus[k]||[]).length, 0)
+  })).filter(g => g.count > 0);
+
+  const barSegs = groups.map(g => {
+    const pct = (g.count/total*100).toFixed(1);
+    const width = parseFloat(pct);
+    return `<div class="battery-seg" title="${g.label}: ${g.count} (${pct}%)"
+      style="width:${pct}%;background:${g.color};flex-shrink:0;"
+      onclick="openDrillItems('${g.label}','${g.color}',${JSON.stringify(g.keys)}.flatMap(k=>DATA.itemsByStatus[k]||[]).map(i=>({...i,status:i.status})))">
+      ${width > 5 ? `<span>${g.count}</span>` : ''}
+    </div>`;
+  }).join('');
+
+  const legendItems = groups.map(g => {
+    const pct = (g.count/total*100).toFixed(1);
+    return `<div class="battery-legend-item"
+      onclick="openDrillItems('${g.label}','${g.color}',${JSON.stringify(g.keys)}.flatMap(k=>DATA.itemsByStatus[k]||[]))">
+      <div class="battery-dot" style="background:${g.color}"></div>
+      <span>${g.label}: <strong style="color:var(--text-primary)">${g.count}</strong> (${pct}%)</span>
+    </div>`;
+  }).join('');
+
+  document.getElementById('batteryContainer').innerHTML = `
+    <div class="battery-wrap">
+      <div class="battery-bar">${barSegs}</div>
+      <div class="battery-legend">${legendItems}</div>
+    </div>
+  `;
+}
+
+// ═══════════════════════════════════════════════════════
+//  DONUT CHART
+// ═══════════════════════════════════════════════════════
+function renderDonut() {
+  destroyChart('donutChart');
+  const { itemsByStatus } = DATA;
+  const entries = Object.entries(itemsByStatus)
+    .filter(([,v]) => v.length > 0)
+    .sort((a,b) => b[1].length - a[1].length);
+  const labels = entries.map(([k]) => k);
+  const counts = entries.map(([,v]) => v.length);
+  const colors = labels.map(l => STATUS_COLORS[l] || '#475569');
+
+  CHARTS['donutChart'] = new Chart(document.getElementById('donutChart'), {
+    type: 'doughnut',
+    data: { labels, datasets: [{ data: counts, backgroundColor: colors, hoverBackgroundColor: colors.map(c=>c+'CC'), borderWidth: 2, borderColor: '#0E1018' }] },
+    options: {
+      responsive: true, maintainAspectRatio: false, cutout: '68%',
+      plugins: {
+        legend: { display: true, position: 'right', labels: { color:'#94A3B8', font:{size:10,family:'Inter'}, boxWidth:10, padding:12 } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw} accounts` } },
+      },
+      onClick(event, elements) {
+        if (!elements.length) return;
+        const idx = elements[0].index;
+        openDrill(labels[idx], colors[idx]);
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  GEO CHART
+// ═══════════════════════════════════════════════════════
+function renderGeoChart() {
+  destroyChart('geoChart');
+  const { itemsByRegion } = DATA;
+  const geoLabels = Object.keys(itemsByRegion).filter(k => itemsByRegion[k].length > 0);
+  const geoCounts = geoLabels.map(k => itemsByRegion[k].length);
+  const geoColors = ['#F06543','#06B6D4','#F59E0B','#10B981','#475569'];
+
+  CHARTS['geoChart'] = new Chart(document.getElementById('geoChart'), {
+    type: 'bar',
+    data: { labels: geoLabels, datasets: [{ data: geoCounts, backgroundColor: geoColors, borderRadius:8, borderSkipped:false }] },
+    options: {
+      responsive:true, maintainAspectRatio:false, indexAxis:'y',
+      plugins: { legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${ctx.raw} accounts`}} },
+      scales: { x:{grid:{color:'#1C1E2A'},ticks:{stepSize:1}}, y:{grid:{display:false}} },
+      onClick(event, elements) {
+        if (!elements.length) return;
+        const idx = elements[0].index;
+        openDrillItems(geoLabels[idx], geoColors[idx], itemsByRegion[geoLabels[idx]] || []);
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  TEAM CHART
+// ═══════════════════════════════════════════════════════
+function renderTeamChart() {
+  destroyChart('teamChart');
+  const { itemsByOwner } = DATA;
+  const teamNames  = Object.keys(itemsByOwner).sort((a,b) => itemsByOwner[b].length - itemsByOwner[a].length).slice(0,10);
+  const teamActive = teamNames.map(n => itemsByOwner[n].length);
+  const teamFinished = teamNames.map(n => itemsByOwner[n].filter(i => i.status === 'Finished').length);
+  const teamMaxX = Math.max(...teamActive, ...teamFinished) + 2;
+
+  const palette = Object.values(ENG_COLORS).map(e=>e.color).concat(DEFAULT_ENG_COLORS);
+  const teamColors = teamNames.map((_,i) => {
+    const cfg = ENG_COLORS[teamNames[i]];
+    return cfg ? cfg.color : palette[i % palette.length];
+  });
+
+  document.getElementById('teamChartSubtitle').innerHTML =
+    `Active migrations per engineer · Avg ${(teamActive.reduce((a,b)=>a+b,0)/teamNames.length).toFixed(1)} per engineer · <span style="color:var(--green);">■</span> Finished shown below each bar`;
+
+  CHARTS['teamChart'] = new Chart(document.getElementById('teamChart'), {
+    type:'bar',
+    data:{
+      labels: teamNames,
+      datasets:[
+        { label:'Active Migrations', data:teamActive, backgroundColor:teamColors, hoverBackgroundColor:teamColors.map(c=>c+'CC'), borderRadius:6, borderSkipped:false },
+        { label:'Finished', data:teamFinished, backgroundColor:'rgba(16,185,129,0.25)', hoverBackgroundColor:'rgba(16,185,129,0.45)', borderRadius:6, borderSkipped:false, borderColor:'#10B981', borderWidth:1 }
+      ]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, indexAxis:'y',
+      plugins:{
+        legend:{ display:true, position:'top', align:'end', labels:{ color:'#94A3B8', font:{size:11,family:'Inter'}, boxWidth:12, boxHeight:12, useBorderRadius:true, borderRadius:3, padding:16 } },
+        tooltip:{ callbacks:{ label: ctx => ctx.datasetIndex===0 ? ` ${ctx.raw} active — click to view` : ` ${ctx.raw} finished` } }
+      },
+      scales:{ x:{grid:{color:'#1C1E2A'},ticks:{stepSize:1,color:'#94A3B8'},max:teamMaxX}, y:{grid:{display:false},ticks:{color:'#94A3B8'}} },
+      onClick(event, elements) {
+        if (!elements.length) return;
+        openDrillOwner(teamNames[elements[0].index], teamColors[elements[0].index]);
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  SVG DONUT HELPER
+// ═══════════════════════════════════════════════════════
+function makeSvgDonut(pct, color) {
+  const r=34,sw=7,size=84,cx=42,cy=42;
+  const circ=2*Math.PI*r;
+  const offset=circ*(1-pct/100);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="rgba(255,255,255,0.07)" stroke-width="${sw}"/>
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${color}" stroke-width="${sw}"
+      stroke-dasharray="${circ.toFixed(2)}" stroke-dashoffset="${offset.toFixed(2)}"
+      stroke-linecap="round" transform="rotate(-90 ${cx} ${cy})"/>
+    <text x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central"
+      font-family="Inter,sans-serif" font-size="13" font-weight="700" fill="${color}">${pct}%</text>
+  </svg>`;
+}
+
+// ═══════════════════════════════════════════════════════
+//  ENGINEER CARDS
+// ═══════════════════════════════════════════════════════
+function renderEngCards() {
+  const { itemsByOwner } = DATA;
+  const engineers = Object.keys(itemsByOwner)
+    .filter(n => itemsByOwner[n].length > 0)
+    .sort((a,b) => itemsByOwner[b].length - itemsByOwner[a].length);
+
+  const grid = document.getElementById('engProfileGrid');
+  grid.innerHTML = engineers.map((name, idx) => {
+    const cfg = ENG_COLORS[name] || { color: DEFAULT_ENG_COLORS[idx%DEFAULT_ENG_COLORS.length], grad: `linear-gradient(90deg,${DEFAULT_ENG_COLORS[idx%DEFAULT_ENG_COLORS.length]},${DEFAULT_ENG_COLORS[(idx+1)%DEFAULT_ENG_COLORS.length]})` };
+    const items = itemsByOwner[name];
+    const total = items.length;
+    const c = { done:0, pending:0, blocked:0, notStarted:0 };
+    items.forEach(item => {
+      if      (ENGSTATUS.done.includes(item.status))       c.done++;
+      else if (ENGSTATUS.pending.includes(item.status))    c.pending++;
+      else if (ENGSTATUS.blocked.includes(item.status))    c.blocked++;
+      else                                                  c.notStarted++;
+    });
+    const pct = total > 0 ? Math.round(c.done/total*100) : 0;
+    return `
+      <div class="eng-profile-card" onclick="openDrillOwner('${name.replace(/'/g,"\\'")}','${cfg.color}')">
+        <div style="position:absolute;top:0;left:0;right:0;height:3px;border-radius:16px 16px 0 0;background:${cfg.grad};"></div>
+        <div class="eng-profile-top">
+          <div>
+            <div class="eng-profile-name">${name}</div>
+            <div class="eng-profile-meta">${total} task${total!==1?'s':''} &nbsp;<span style="color:#10B981;font-weight:600;">· ✓ ${c.done} finished</span></div>
+          </div>
+          <div>${makeSvgDonut(pct, cfg.color)}</div>
+        </div>
+        <div class="eng-stat-grid">
+          <div class="eng-stat-box"><div class="eng-stat-label">Pending</div><div class="eng-stat-value eng-stat-pending">${c.pending}</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Done</div><div class="eng-stat-value eng-stat-done">${c.done}</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Blocked</div><div class="eng-stat-value eng-stat-blocked">${c.blocked}</div></div>
+          <div class="eng-stat-box"><div class="eng-stat-label">Not Started</div><div class="eng-stat-value eng-stat-other">${c.notStarted}</div></div>
+        </div>
+        <div class="eng-progress-bar"><div class="eng-progress-fill" style="width:${pct}%;background:${cfg.grad};"></div></div>
+      </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  UTILIZATION WIDGET
+// ═══════════════════════════════════════════════════════
+function renderUtilization() {
+  const { itemsByOwner } = DATA;
+  const engineers = Object.keys(itemsByOwner).filter(n => itemsByOwner[n].length > 0);
+  if (!engineers.length) return;
+  const counts = engineers.map(n => itemsByOwner[n].length);
+  const avg = counts.reduce((a,b)=>a+b,0)/counts.length;
+
+  function classify(count) {
+    const pct = count/avg*100;
+    if (pct >= 125) return { label:'OVERLOADED', cls:'overloaded', barColor:'#EF4444', pct:Math.min(pct,200) };
+    if (pct >= 100) return { label:'HIGH LOAD',  cls:'high',       barColor:'#F59E0B', pct };
+    if (pct >= 70)  return { label:'BALANCED',   cls:'balanced',   barColor:'#10B981', pct };
+                    return { label:'UNDERUTILIZED', cls:'under',   barColor:'#3B82F6', pct };
+  }
+
+  const sorted = engineers.map((n,i) => ({ name:n, count:counts[i], ...classify(counts[i]) }))
+    .sort((a,b) => b.pct - a.pct);
+
+  const palette = Object.values(ENG_COLORS).map(e=>e.color).concat(DEFAULT_ENG_COLORS);
+
+  document.getElementById('utilGrid').innerHTML = sorted.map((eng, idx) => {
+    const cfg = ENG_COLORS[eng.name];
+    const grad = cfg ? cfg.grad : `linear-gradient(135deg,${palette[idx%palette.length]},${palette[(idx+1)%palette.length]})`;
+    const initials = cfg ? cfg.initials : eng.name.split(' ').map(p=>p[0]).join('').slice(0,2).toUpperCase();
+    const barW = Math.min(eng.pct/2, 100);
+    return `
+      <div class="util-row">
+        <div class="util-avatar" style="background:${grad};">${initials}</div>
+        <div class="util-bar-wrap">
+          <div class="util-name">${eng.name}</div>
+          <div class="util-bar-track"><div class="util-bar-fill" style="width:${barW}%;background:${eng.barColor};"></div></div>
+          <div class="util-meta">${eng.count} tasks · ${eng.pct.toFixed(0)}% of avg (${avg.toFixed(1)})</div>
+        </div>
+        <div class="util-badge ${eng.cls}">${eng.label}</div>
+      </div>`;
+  }).join('');
+
+  const overloaded = sorted.filter(e => e.cls === 'overloaded');
+  const under = sorted.filter(e => e.cls === 'under');
+  let alertsHtml = '';
+  if (overloaded.length) {
+    alertsHtml += `<div class="util-alert-title">⚠ Workload Alerts</div>`;
+    overloaded.forEach(e => {
+      alertsHtml += `<div class="util-alert-row">🔴 <strong>${e.name}</strong> is at <strong>${e.pct.toFixed(0)}%</strong> of team average (${e.count} tasks). Consider redistributing to underutilized engineers.</div>`;
+    });
+  }
+  if (under.length) {
+    under.forEach(e => {
+      alertsHtml += `<div class="util-alert-row" style="background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.2);">🔵 <strong>${e.name}</strong> has capacity — only <strong>${e.count} tasks</strong> (${e.pct.toFixed(0)}% of avg). Consider assigning more.</div>`;
+    });
+  }
+  document.getElementById('utilAlerts').innerHTML = alertsHtml;
+}
+
+// ═══════════════════════════════════════════════════════
+//  AT-RISK TABLE
+// ═══════════════════════════════════════════════════════
+function renderAtRisk() {
+  const { itemsByStatus } = DATA;
+  const riskItems = RISK_STATUSES.flatMap(s => (itemsByStatus[s]||[]).map(i=>({...i,status:s})));
+
+  document.getElementById('atRiskBannerText').innerHTML =
+    `<strong>${riskItems.length} migration${riskItems.length!==1?'s':''} require immediate attention</strong> — Off Track, Stuck, or Stopped due to churn.`;
+
+  const priorityMap = { 'Stuck':'critical', 'Off Track':'high', 'Stopped due to churn':'high' };
+  const priorityLabel = { critical:'Critical', high:'High', medium:'Medium' };
+
+  document.getElementById('riskTableBody').innerHTML = riskItems.map(item => {
+    const prio = priorityMap[item.status] || 'medium';
+    const statusColor = STATUS_COLORS[item.status] || '#475569';
+    return `
+      <tr style="cursor:pointer;" onclick="openDrillItems('${item.name.replace(/'/g,"\\'")}','${statusColor}',[${JSON.stringify(item)}])">
+        <td style="font-weight:600;">${item.name}</td>
+        <td><span style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:5px;font-size:11px;font-weight:600;background:${statusColor}22;color:${statusColor};">${item.status}</span></td>
+        <td style="color:var(--text-secondary);">${item.owner}</td>
+        <td style="color:var(--text-muted);">${item.region || '—'}</td>
+        <td><span class="risk-priority prio-${prio}">${priorityLabel[prio]}</span></td>
+      </tr>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  SOURCE TOOLS
+// ═══════════════════════════════════════════════════════
+function renderSourceKPIs() {
+  const { itemsBySource } = DATA;
+  const top = Object.entries(itemsBySource).sort((a,b)=>b[1].length-a[1].length).slice(0,4);
+  document.getElementById('sourceKpiRow').innerHTML = top.map(([label,items])=>`
+    <div class="source-kpi" onclick="openDrillItems('${label}','#F06543',DATA.itemsBySource['${label}']||[])">
+      <div class="source-kpi-label">${label}</div>
+      <div class="source-kpi-value">${items.length}</div>
+    </div>`).join('');
+}
+
+function renderSourceChart() {
+  destroyChart('sourceChart');
+  const { itemsBySource } = DATA;
+  const sorted = Object.entries(itemsBySource).filter(([k])=>k&&k!=='—').sort((a,b)=>b[1].length-a[1].length);
+  const sourceLabels = sorted.map(([k])=>k);
+  const sourceCounts = sorted.map(([,v])=>v.length);
+
+  CHARTS['sourceChart'] = new Chart(document.getElementById('sourceChart'), {
+    type:'bar',
+    data:{
+      labels:sourceLabels,
+      datasets:[{ data:sourceCounts, backgroundColor:'#F06543', hoverBackgroundColor:'#FF8A6E', borderRadius:6, borderSkipped:false }]
+    },
+    options:{
+      responsive:true, maintainAspectRatio:false, indexAxis:'y',
+      plugins:{ legend:{display:false}, tooltip:{callbacks:{label:ctx=>` ${ctx.raw} accounts`}} },
+      scales:{ x:{grid:{color:'#1C1E2A'},ticks:{stepSize:1}}, y:{grid:{display:false}} },
+      onClick(event, elements) {
+        if (!elements.length) return;
+        openDrillItems(sourceLabels[elements[0].index], '#F06543', itemsBySource[sourceLabels[elements[0].index]]||[]);
+      }
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+//  ACTION PLANS (dynamically generated from live data)
+// ═══════════════════════════════════════════════════════
+function renderActionPlans() {
+  const { allItems, itemsByStatus, itemsByOwner } = DATA;
+  const plans = [];
+
+  // 1. Critical: Stuck items
+  const stuckItems = itemsByStatus['Stuck'] || [];
+  if (stuckItems.length) {
+    const names = stuckItems.map(i=>i.name).slice(0,3).join(', ') + (stuckItems.length>3?` +${stuckItems.length-3} more`:'');
+    plans.push({ priority:'critical', title:`Unblock ${stuckItems.length} Stuck Migration${stuckItems.length!==1?'s':''}`,
+      desc:`${names} — currently STUCK and blocking revenue recognition.`,
+      steps:['Identify root cause for each stuck item (access, integration, or customer-side)', 'Schedule immediate sync with customer or relevant internal team', 'Escalate to leadership if unblocked for more than 2 weeks', 'Update status to On Track or flag for On Hold with clear ETA'],
+      chips: stuckItems.slice(0,3).map(i=>({label:i.name, color:'#bb3354'})),
+      impact:90, deadline:'Immediate' });
+  }
+
+  // 2. Critical: Off Track items
+  const offItems = itemsByStatus['Off Track'] || [];
+  if (offItems.length) {
+    plans.push({ priority:'critical', title:`Recover ${offItems.length} Off-Track Migration${offItems.length!==1?'s':''}`,
+      desc:`${offItems.map(i=>i.name).slice(0,3).join(', ')} are off schedule. Missed milestones risk churn.`,
+      steps:['Review current blockers with assigned engineers', 'Reset timeline expectations with the customer', 'Create a recovery plan with weekly checkpoints', 'Consider assigning additional resource if bandwidth allows'],
+      chips: offItems.slice(0,3).map(i=>({label:i.name, color:'#df2f4a'})),
+      impact:85, deadline:'This week' });
+  }
+
+  // 3. High: Overloaded engineers
+  const engineers = Object.keys(itemsByOwner).filter(n => itemsByOwner[n].length > 0);
+  if (engineers.length > 1) {
+    const counts = engineers.map(n=>itemsByOwner[n].length);
+    const avg = counts.reduce((a,b)=>a+b,0)/counts.length;
+    const overloaded = engineers.filter(n => itemsByOwner[n].length/avg >= 1.25);
+    const under = engineers.filter(n => itemsByOwner[n].length/avg < 0.7);
+    if (overloaded.length && under.length) {
+      plans.push({ priority:'high', title:'Rebalance Engineer Workload',
+        desc:`${overloaded.join(', ')} ${overloaded.length===1?'is':'are'} at 125%+ capacity. ${under.join(', ')} ${under.length===1?'has':'have'} available bandwidth.`,
+        steps:['Review in-progress items for overloaded engineers', `Move 1-2 Pipeline or On Hold items to ${under[0]}`, 'Update Migration Owner column in monday.com', 'Confirm handoff with both engineers in next standup'],
+        chips:[],
+        impact:70, deadline:'This sprint' });
+    }
+  }
+
+  // 4. High: On Hold backlog
+  const onHoldKeys = ['On hold - Integration','On Hold - Access'];
+  const onHoldItems = onHoldKeys.flatMap(k => itemsByStatus[k]||[]);
+  if (onHoldItems.length >= 3) {
+    plans.push({ priority:'high', title:`Clear On-Hold Backlog (${onHoldItems.length} items)`,
+      desc:`${onHoldItems.length} migrations are on hold. Each hold represents delayed time-to-value for the customer.`,
+      steps:['Audit each on-hold item — identify what is blocking it', 'Separate integration blockers from access blockers', 'Send weekly nudges to relevant internal/external teams', 'Set auto-escalation after 3 weeks on hold'],
+      chips: onHoldItems.slice(0,3).map(i=>({label:i.name, color:'#cab641'})),
+      impact:65, deadline:'Next 2 weeks' });
+  }
+
+  // 5. Medium: Pipeline activation
+  const pipeItems = itemsByStatus['Pipeline'] || [];
+  if (pipeItems.length >= 2) {
+    plans.push({ priority:'medium', title:`Activate ${pipeItems.length} Pipeline Migrations`,
+      desc:`${pipeItems.map(i=>i.name).slice(0,3).join(', ')} are in Pipeline with no active work started.`,
+      steps:['Run discovery calls to understand migration scope and timelines', 'Assign engineers based on current capacity', 'Create migration tracker documents for each', 'Set start dates and move status to On Track'],
+      chips: pipeItems.slice(0,4).map(i=>({label:i.name, color:'#fdab3d'})),
+      impact:60, deadline:'Next sprint' });
+  }
+
+  // 6. Medium: Customer review pending
+  const reviewItems = itemsByStatus['Customer review pending'] || [];
+  if (reviewItems.length) {
+    plans.push({ priority:'medium', title:`Chase ${reviewItems.length} Customer Sign-Off${reviewItems.length!==1?'s':''}`,
+      desc:`${reviewItems.map(i=>i.name).join(', ')} are awaiting customer validation — a final step before marking as Finished.`,
+      steps:['Send a formal sign-off request with a clear checklist', 'Set a 5-business-day response deadline', 'If no response, mark Finished with a documented note', 'Loop in Account CSM to help facilitate customer response'],
+      chips: reviewItems.slice(0,3).map(i=>({label:i.name, color:'#579bfc'})),
+      impact:55, deadline:'5 business days' });
+  }
+
+  // 7. Low: Tracker Missing
+  const trackerMissing = itemsByStatus['Tracker Missing'] || [];
+  if (trackerMissing.length) {
+    plans.push({ priority:'low', title:`Create ${trackerMissing.length} Missing Migration Tracker${trackerMissing.length!==1?'s':''}`,
+      desc:`${trackerMissing.map(i=>i.name).join(', ')} have no migration tracker. Without trackers, scope and progress are invisible.`,
+      steps:['Identify primary engineer for each tracker-missing item', 'Create a migration tracker document from the standard template', 'Populate scope, deliverables, and timeline fields', 'Update status from Tracker Missing to active status'],
+      chips:[],
+      impact:40, deadline:'Low urgency' });
+  }
+
+  // 8. Low: Delegated to TAM items
+  const tamItems = itemsByStatus['Delegated to TAM'] || [];
+  if (tamItems.length) {
+    plans.push({ priority:'low', title:`Confirm TAM Ownership for ${tamItems.length} Account${tamItems.length!==1?'s':''}`,
+      desc:`${tamItems.map(i=>i.name).slice(0,3).join(', ')} are delegated to TAM — verify active handoff and confirm progress.`,
+      steps:['Confirm TAM has been notified and accepted ownership', 'Verify migration tracker exists for each delegated account', 'Set a check-in date 2 weeks out to review TAM progress', 'Define escalation path if TAM migration stalls'],
+      chips:[],
+      impact:30, deadline:'Ongoing' });
+  }
+
+  // 9. Low: Stopped due to churn
+  const churnItems = itemsByStatus['Stopped due to churn'] || [];
+  if (churnItems.length) {
+    plans.push({ priority:'low', title:`Archive ${churnItems.length} Churned Account${churnItems.length!==1?'s':''}`,
+      desc:`${churnItems.map(i=>i.name).join(', ')} — customers have churned. Archive to keep board clean.`,
+      steps:['Confirm churn with Account Manager or CSM', 'Document reason for churn in the Lesson Learnt field', 'Move to an archived group or mark as Cancelled', 'Extract any transferable learnings for the team'],
+      chips:[],
+      impact:20, deadline:'Housekeeping' });
+  }
+
+  const priorityOrder = { critical:0, high:1, medium:2, low:3 };
+  plans.sort((a,b) => priorityOrder[a.priority] - priorityOrder[b.priority]);
+
+  const impactColors = { critical:'#EF4444', high:'#F59E0B', medium:'#F06543', low:'#3B82F6' };
+
+  document.getElementById('apGrid').innerHTML = plans.map(plan => {
+    const color = impactColors[plan.priority];
+    const chipsHtml = plan.chips.length ? `<div class="ap-chip-row">${plan.chips.map(c=>`<div class="ap-chip"><div class="ap-chip-dot" style="background:${c.color};"></div>${c.label}</div>`).join('')}</div>` : '';
+    const stepsHtml = plan.steps.map(s=>`<div class="ap-step"><div class="ap-step-dot" style="background:${color};"></div>${s}</div>`).join('');
+    const deadlineClass = plan.priority==='critical' ? '' : plan.priority==='low' ? ' ok' : '';
+    return `
+      <div class="ap-card" data-priority="${plan.priority}">
+        <div class="ap-header">
+          <span class="ap-priority ${plan.priority}">${plan.priority.toUpperCase()}</span>
+        </div>
+        <div class="ap-title">${plan.title}</div>
+        <div class="ap-desc">${plan.desc}</div>
+        ${chipsHtml}
+        <div class="ap-steps">${stepsHtml}</div>
+        <div class="ap-footer">
+          <div class="ap-deadline${deadlineClass}">⏱ <strong>${plan.deadline}</strong></div>
+          <div class="ap-impact">
+            <span class="ap-impact-label">Impact</span>
+            <div class="ap-impact-track"><div class="ap-impact-fill" style="width:${plan.impact}%;background:${color};"></div></div>
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+//  DRILL DOWN
+// ═══════════════════════════════════════════════════════
+function renderDrillRows(items) {
+  const body = document.getElementById('drillBody');
+  if (!items.length) {
+    body.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:20px 0;">No accounts found.</div>';
+    return;
+  }
+  body.innerHTML = items.map(item => {
+    const statusColor = STATUS_COLORS[item.status] || '#475569';
+    return `
+      <div class="drill-row">
+        <div>
+          <div class="drill-name">${item.name}</div>
+          <div class="drill-meta">${item.owner || '—'} · ${item.region || '—'}</div>
+        </div>
+        <span class="drill-status" style="background:${statusColor}22;color:${statusColor};">${item.status || '—'}</span>
+      </div>`;
+  }).join('');
+}
+
+function openDrillItems(title, color, items) {
+  currentDrillItems = items;
+  document.getElementById('drillTitle').textContent = title;
+  document.getElementById('drillCount').textContent = `${items.length} account${items.length!==1?'s':''}`;
+  document.getElementById('drillDot').style.background = color;
+  document.getElementById('drillSearch').value = '';
+  renderDrillRows(items);
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('drillPanel').classList.add('open');
+}
+
+function openDrill(statusLabel, color) {
+  openDrillItems(statusLabel, color, DATA.itemsByStatus[statusLabel] || []);
+}
+
+function openDrillOwner(name, color) {
+  openDrillItems(name, color, DATA.itemsByOwner[name] || []);
+}
+
+function filterDrill(q) {
+  const filtered = q.trim()
+    ? currentDrillItems.filter(i => i.name.toLowerCase().includes(q.toLowerCase()) || (i.owner||'').toLowerCase().includes(q.toLowerCase()))
+    : currentDrillItems;
+  renderDrillRows(filtered);
+}
+
+function closeDrill() {
+  document.getElementById('overlay').classList.remove('open');
+  document.getElementById('drillPanel').classList.remove('open');
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDrill(); });
+</script>
+
+
+</body></html>
